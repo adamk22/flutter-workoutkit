@@ -59,6 +59,18 @@ class MethodChannelWorkoutkit extends WorkoutkitPlatform {
   }
 
   @override
+  Future<void> openInWorkoutApp(Workout workout) async {
+    try {
+      await _invoke<void>('openInWorkoutApp', workout.toJson());
+    } on MissingPluginException {
+      throw const WorkoutkitException(
+        WorkoutkitErrorCode.unsupportedPlatform,
+        'openInWorkoutApp is only available on iOS',
+      );
+    }
+  }
+
+  @override
   Future<bool> schedulerIsSupported() async =>
       await _invoke<bool>('scheduler.isSupported') ?? false;
 

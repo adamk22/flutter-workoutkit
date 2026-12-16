@@ -1,3 +1,6 @@
+// Material moved to package:material_ui in Flutter 3.47; keep the SDK import
+// until the minimum Flutter version allows switching.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_workoutkit/flutter_workoutkit.dart';
 
@@ -296,6 +299,15 @@ class _CustomizeTabState extends State<CustomizeTab> {
           onPressed: () => _run(() async {
             await WorkoutKit.presentPreview(workout);
             return 'Preview closed';
+          }),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.send_to_mobile),
+          label: const Text('Send to Watch with openInWorkoutApp'),
+          onPressed: () => _run(() async {
+            await WorkoutKit.openInWorkoutApp(workout);
+            return 'Opened in the Workout app';
           }),
         ),
         const SizedBox(height: 8),

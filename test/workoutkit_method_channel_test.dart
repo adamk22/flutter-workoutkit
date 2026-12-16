@@ -98,6 +98,23 @@ void main() {
     );
   });
 
+  test('openInWorkoutApp sends the workout', () async {
+    respond = (_) => null;
+    await platform.openInWorkoutApp(workout);
+    expect(calls.single.method, 'openInWorkoutApp');
+    expect(
+        normalize(calls.single.arguments), loadFixture('custom_workout.json'));
+  });
+
+  test('openInWorkoutApp maps native errors', () async {
+    respond = (_) => throw PlatformException(code: 'WATCH_NOT_PAIRED');
+    await expectLater(
+      platform.openInWorkoutApp(workout),
+      throwsA(isA<WorkoutkitException>()
+          .having((e) => e.code, 'code', WorkoutkitErrorCode.watchNotPaired)),
+    );
+  });
+
   group('scheduler', () {
     test('isSupported / authorization / max count', () async {
       respond = (call) => switch (call.method) {

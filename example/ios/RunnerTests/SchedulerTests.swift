@@ -144,3 +144,44 @@ final class SchedulerTests: XCTestCase {
         XCTAssertTrue(fake.plans.isEmpty)
     }
 }
+
+/// `openInWorkoutApp`, with WorkoutKit's call replaced by a recorder.
+final class OpenInWorkoutAppTests: XCTestCase {
+    private final class Recorder: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _plans: [WorkoutPlan] = []
+        var plans: [WorkoutPlan] { lock.withLock { _plans } }
+        func record(_ plan: WorkoutPlan) { lock.withLock { _plans.append(plan) } }
+    }
+
+    private func plugin(_ open: @escaping @Sendable (WorkoutPlan) async throws -> Void) -> WorkoutkitPlugin {
+        WorkoutkitPlugin(
+            scheduler: FakeScheduler(),
+            schedulerIsSupported: { true },
+            maxAllowedScheduledWorkoutCount: 15,
+            openInWorkoutApp: open
+        )
+    }
+
+    func testOpensTheBuiltPlan() throws {
+        let recorder = Recorder()
+        let json = try Fixtures.object("custom_workout.json")
+        let result = invoke(plugin { recorder.record($0) }, "openInWorkoutApp", json)
+        XCTAssertNil(result)
+        let id = try XCTUnwrap(json["id"] as? String)
+        XCTAssertEqual(recorder.plans.map(\.id.uuidString), [id])
+    }
+
+    func testMapsStateErrors() throws {
+        let result = invoke(plugin { _ in throw StateError.watchNotPaired }, "openInWorkoutApp",
+                            try Fixtures.object("pacer_workout.json"))
+        XCTAssertEqual((result as? FlutterError)?.code, "WATCH_NOT_PAIRED")
+    }
+
+    func testRejectsUnsupportedWorkoutsBeforeOpening() throws {
+        var pacer = try Fixtures.object("pacer_workout.json")
+        pacer["activityType"] = "archery"
+        let result = invoke(plugin { _ in XCTFail("should not open") }, "openInWorkoutApp", pacer)
+        XCTAssertEqual((result as? FlutterError)?.code, "UNSUPPORTED_WORKOUT")
+    }
+}

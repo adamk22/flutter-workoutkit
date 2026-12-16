@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `WorkoutKit.openInWorkoutApp(workout)` sends a workout straight to the Workout app on the paired Apple Watch, using WorkoutKit's `WorkoutPlan.openInWorkoutApp()`, with no preview sheet.
+
+### Fixed
+
+- A flaky iOS presenter test that timed out on cold CI simulators.
+
 ## [1.0.0]
 
 First stable release. The public API now follows semantic versioning: breaking changes only in a new major version. Upgrading from 0.0.x? See the README's "Migrating from 0.0.x to 1.0.0" section.

@@ -65,6 +65,25 @@ abstract final class WorkoutKit {
     return WorkoutkitPlatform.instance.presentPreview(workout);
   }
 
+  /// Sends [workout] straight to the Workout app on the paired Apple Watch,
+  /// using WorkoutKit's `WorkoutPlan.openInWorkoutApp()`. Unlike
+  /// [presentPreview], no sheet is shown on the iPhone.
+  ///
+  /// Throws a [WorkoutkitException] with code
+  /// [WorkoutkitErrorCode.unsupportedWorkout], [WorkoutkitErrorCode.unsupportedOS],
+  /// [WorkoutkitErrorCode.watchNotPaired],
+  /// [WorkoutkitErrorCode.workoutAppNotInstalled] or, on other platforms,
+  /// [WorkoutkitErrorCode.unsupportedPlatform].
+  static Future<void> openInWorkoutApp(Workout workout) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+      return Future.error(const WorkoutkitException(
+        WorkoutkitErrorCode.unsupportedPlatform,
+        'openInWorkoutApp is only available on iOS',
+      ));
+    }
+    return WorkoutkitPlatform.instance.openInWorkoutApp(workout);
+  }
+
   /// Serializes [workout] using WorkoutKit's own binary format, e.g. to share
   /// it or store it.
   static Future<Uint8List> exportWorkout(Workout workout) {
