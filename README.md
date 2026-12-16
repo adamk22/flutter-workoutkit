@@ -1,5 +1,9 @@
 # flutter_workoutkit
 
+<p align="center">
+  <img src="doc/images/hero.svg" width="100%" alt="flutter_workoutkit: build Apple Watch workouts in Dart, then preview, validate, export and schedule them.">
+</p>
+
 [![pub points](https://img.shields.io/pub/points/flutter_workoutkit?color=2E8B57&label=pub%20points)](https://pub.dev/packages/flutter_workoutkit/score)
 [![pub package](https://img.shields.io/pub/v/flutter_workoutkit.svg)](https://pub.dev/packages/flutter_workoutkit)
 [![platform](https://img.shields.io/badge/platform-ios-blue.svg)](https://pub.dev/packages/flutter_workoutkit)
@@ -24,18 +28,21 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 - **Value semantics:** all models support `==`, `hashCode` and `copyWith`.
 - **Export and import** workouts in WorkoutKit's binary format.
 
+## 🧭 How it works
+
+<p align="center">
+  <img src="doc/images/flow.svg" width="100%" alt="Define a workout in Dart, validate it, then preview it, schedule it to the Apple Watch, or export it as data.">
+</p>
+
 ## 🎥 Preview
 
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://adamkramer.nl/workoutkit/demo.gif" width="100%" alt="Demo 1">
-</div>
-
-## 📸 Screenshots
-
-<div style="display: flex; justify-content: space-between;">
-    <img src="https://adamkramer.nl/workoutkit/1.png" style="width: 48%;" width="48%" alt="Screenshot 1">
-    <img src="https://adamkramer.nl/workoutkit/2.png" style="width: 48%;" width="48%" alt="Screenshot 2">
-</div>
+<p align="center">
+  <img src="screenshots/demo.gif" width="30%" alt="Demo: opening the WorkoutKit preview sheet from Flutter">
+  &nbsp;
+  <img src="screenshots/1.png" width="30%" alt="Preview sheet for a speed cycling workout">
+  &nbsp;
+  <img src="screenshots/2.png" width="30%" alt="Preview sheet for a 10K training run">
+</p>
 
 ## 📥 Installation
 
@@ -107,6 +114,10 @@ if (await WorkoutScheduler.requestAuthorization() ==
 There are more workouts in [`lib/src/samples`](lib/src/samples). The [example app](example/lib/main.dart) shows every feature: the native button and `presentPreview`, validation with structured issues, customizing a workout with `copyWith`, export/import and scheduling.
 
 ## 🏋️ Workouts
+
+<p align="center">
+  <img src="doc/images/custom-workout.svg" width="100%" alt="A CustomWorkout: an optional warmup, interval blocks of work and recovery steps repeated a number of times, and an optional cooldown.">
+</p>
 
 | Class | Description |
 |---|---|
@@ -316,4 +327,4 @@ For questions or feedback, please contact me at a@adamkramer.dev
 
 If you find this plugin useful, please consider buying me a coffee:
 
-<a href="https://buymeacoffee.com/admkrmr"><img style="width: 200px; border-radius: 10px;" src="https://adamkramer.nl/workoutkit/coffee.png" /></a>
+<a href="https://buymeacoffee.com/admkrmr"><img src="screenshots/coffee.png" width="200" alt="Buy me a coffee"></a>
