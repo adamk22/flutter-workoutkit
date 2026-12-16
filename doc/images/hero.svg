@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="t d">
+  <title id="t">flutter_workoutkit</title>
+  <desc id="d">Build Apple Watch workouts in Dart, then preview, validate, export and schedule them with Apple's WorkoutKit.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D0B14"/>
+      <stop offset="0.6" stop-color="#17112A"/>
+      <stop offset="1" stop-color="#26164A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9F6BFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9F6BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3A44"/>
+      <stop offset="1" stop-color="#1C1C22"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2440"/>
+      <stop offset="1" stop-color="#1A1530"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9C8FF"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="440" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="440" rx="24" fill="url(#grid)"/>
+  <circle cx="1000" cy="220" r="260" fill="url(#glow)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="118" fill="#B89BFF" font-size="18" font-weight="600" letter-spacing="3">FLUTTER PLUGIN · WORKOUTKIT</text>
+    <text x="70" y="186" fill="url(#title)" font-size="64" font-weight="800" letter-spacing="-1.5">flutter_workoutkit</text>
+    <text x="72" y="236" fill="#C9C4D6" font-size="24">Build Apple Watch workouts in Dart.</text>
+    <text x="72" y="268" fill="#C9C4D6" font-size="24">Preview, validate, export and schedule them.</text>
+
+    <g font-size="16" font-weight="600">
+      <rect x="72" y="310" width="108" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="126" y="333" fill="#EDE7FF" text-anchor="middle">iOS 17+</text>
+      <rect x="192" y="310" width="148" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="266" y="333" fill="#EDE7FF" text-anchor="middle">Apple Watch</text>
+      <rect x="352" y="310" width="96" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="400" y="333" fill="#EDE7FF" text-anchor="middle">SPM</text>
+      <rect x="460" y="310" width="132" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="526" y="333" fill="#EDE7FF" text-anchor="middle">Apache 2.0</text>
+    </g>
+
+    <!-- Watch -->
+    <g transform="translate(870 40)">
+      <rect x="38" y="-10" width="184" height="90" rx="22" fill="url(#band)"/>
+      <rect x="38" y="290" width="184" height="90" rx="22" fill="url(#band)"/>
+      <rect x="252" y="112" width="16" height="52" rx="7" fill="#45454F"/>
+      <rect x="254" y="184" width="10" height="36" rx="5" fill="#2F2F38"/>
+      <rect x="0" y="40" width="260" height="290" rx="64" fill="url(#case)"/>
+      <rect x="12" y="52" width="236" height="266" rx="54" fill="#000000"/>
+
+      <text x="40" y="96" fill="#A6FF4D" font-size="15" font-weight="600">Running</text>
+      <text x="220" y="96" fill="#FFFFFF" font-size="15" font-weight="600" text-anchor="end">7:00</text>
+      <text x="40" y="126" fill="#FFFFFF" font-size="21" font-weight="700">10K Training Run</text>
+
+      <g font-size="14" font-weight="600">
+        <rect x="40" y="142" width="180" height="30" rx="9" fill="#2B2A12"/>
+        <rect x="40" y="142" width="5" height="30" rx="2" fill="#E8D53A"/>
+        <text x="54" y="162" fill="#F2E46A">Warmup</text>
+        <text x="210" y="162" fill="#BDB79A" text-anchor="end">10:00</text>
+
+        <rect x="40" y="178" width="180" height="30" rx="9" fill="#0F2E34"/>
+        <rect x="40" y="178" width="5" height="30" rx="2" fill="#33D6EE"/>
+        <text x="54" y="198" fill="#6BE6F7">Work</text>
+        <text x="210" y="198" fill="#9BC2C8" text-anchor="end">5 km</text>
+
+        <rect x="40" y="214" width="180" height="30" rx="9" fill="#2B2A12"/>
+        <rect x="40" y="214" width="5" height="30" rx="2" fill="#E8D53A"/>
+        <text x="54" y="234" fill="#F2E46A">Recovery</text>
+        <text x="210" y="234" fill="#BDB79A" text-anchor="end">5:00</text>
+
+        <rect x="40" y="250" width="180" height="30" rx="9" fill="#0F2E34"/>
+        <rect x="40" y="250" width="5" height="30" rx="2" fill="#33D6EE"/>
+        <text x="54" y="270" fill="#6BE6F7">Work</text>
+        <text x="210" y="270" fill="#9BC2C8" text-anchor="end">5 km</text>
+      </g>
+      <text x="130" y="302" fill="#9F6BFF" font-size="13" font-weight="600" text-anchor="middle">♥ 136–156 BPM</text>
+    </g>
+
+    <!-- dart snippet floating card -->
+    <g transform="translate(660 300)">
+      <rect width="196" height="92" rx="14" fill="#1E1A2E" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <g font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">
+        <text x="16" y="30" fill="#C792EA">await <tspan fill="#82AAFF">WorkoutKit</tspan></text>
+        <text x="28" y="52" fill="#EDE7FF">.<tspan fill="#FFCB6B">presentPreview</tspan>(</text>
+        <text x="40" y="74" fill="#C3E88D">tempoRun<tspan fill="#EDE7FF">);</tspan></text>
+      </g>
+    </g>
+    <path d="M856 330 C 880 330, 880 300, 872 290" fill="none" stroke="#9F6BFF" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+  </g>
+</svg>

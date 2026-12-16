@@ -6,6 +6,13 @@ repository: https://github.com/adamk22/flutter-workoutkit
 issue_tracker: https://github.com/adamk22/flutter-workoutkit/issues
 topics: [workoutkit, apple-watch, healthkit, fitness, workouts]
 funding: [https://github.com/sponsors/adamk22]
+screenshots:
+  - description: Opening the WorkoutKit preview sheet from a Flutter app.
+    path: screenshots/demo.gif
+  - description: WorkoutKit preview sheet for a 10K interval run.
+    path: screenshots/2.png
+  - description: WorkoutKit preview sheet for a speed cycling workout.
+    path: screenshots/1.png
 
 environment:
   sdk: ^3.5.4
