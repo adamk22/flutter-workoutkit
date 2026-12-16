@@ -303,15 +303,6 @@ class _CustomizeTabState extends State<CustomizeTab> {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          icon: const Icon(Icons.send_to_mobile),
-          label: const Text('Send to Watch with openInWorkoutApp'),
-          onPressed: () => _run(() async {
-            await WorkoutKit.openInWorkoutApp(workout);
-            return 'Opened in the Workout app';
-          }),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
           icon: const Icon(Icons.swap_vert),
           label: const Text('Export & import'),
           onPressed: () => _run(() async {

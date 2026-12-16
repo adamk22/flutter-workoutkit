@@ -171,20 +171,6 @@ FilledButton(
 
 Use any widget, gesture or flow, for example right after the user saves a workout in your app. Only one preview can be open at a time.
 
-### Skip the preview: `WorkoutKit.openInWorkoutApp`
-
-To send a workout straight to the Workout app on the paired Apple Watch, without showing a sheet on the iPhone:
-
-```dart
-try {
-  await WorkoutKit.openInWorkoutApp(tempoRun);
-} on WorkoutkitException catch (e) {
-  // UNSUPPORTED_WORKOUT, UNSUPPORTED_OS, WATCH_NOT_PAIRED,
-  // WORKOUT_APP_NOT_INSTALLED, or UNSUPPORTED_PLATFORM when not on iOS.
-  debugPrint('${e.code}: ${e.message}');
-}
-```
-
 ### Ready-made native button: `WorkoutPreviewButton`
 
 `WorkoutPreviewButton` embeds a native button that opens the same sheet, with no extra code:
@@ -306,7 +292,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Running `just check` runs the analyzer, 
 
 - ✅ `WorkoutPreviewButton` for previewing workouts, with customization
 - ✅ `WorkoutKit.presentPreview` to open the preview from any Flutter UI
-- ✅ `WorkoutKit.openInWorkoutApp` to send a workout straight to the Watch
 - ✅ Structured validation issues
 - ✅ Value equality and `copyWith` on all models
 - ✅ `WorkoutScheduler` and scheduled workout plans

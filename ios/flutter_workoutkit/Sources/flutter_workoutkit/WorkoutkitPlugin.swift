@@ -10,7 +10,6 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
     private let scheduler: WorkoutScheduling
     private let schedulerIsSupported: () -> Bool
     private let maxAllowedScheduledWorkoutCount: Int
-    private let openInWorkoutApp: @Sendable (WorkoutPlan) async throws -> Void
     private var previewPresenter: WorkoutPreviewPresenter?
 
     override public convenience init() {
@@ -25,13 +24,11 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
     init(
         scheduler: WorkoutScheduling,
         schedulerIsSupported: @escaping () -> Bool,
-        maxAllowedScheduledWorkoutCount: Int,
-        openInWorkoutApp: @escaping @Sendable (WorkoutPlan) async throws -> Void = { try await $0.openInWorkoutApp() }
+        maxAllowedScheduledWorkoutCount: Int
     ) {
         self.scheduler = scheduler
         self.schedulerIsSupported = schedulerIsSupported
         self.maxAllowedScheduledWorkoutCount = maxAllowedScheduledWorkoutCount
-        self.openInWorkoutApp = openInWorkoutApp
         super.init()
     }
 
@@ -88,20 +85,6 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
             }
         case "presentPreview":
             presentPreview(call.arguments, result)
-        case "openInWorkoutApp":
-            // Build (and so validate) the plan synchronously, before any await.
-            let plan: WorkoutPlan
-            do {
-                plan = try WorkoutPlanBuilder.plan(from: call.arguments)
-            } catch {
-                result(WorkoutkitError.from(error).flutterError)
-                return
-            }
-            let open = openInWorkoutApp
-            respondAsync(result) {
-                try await open(plan)
-                return nil
-            }
         case let method where method.hasPrefix("scheduler."):
             handleScheduler(String(method.dropFirst("scheduler.".count)), call.arguments, result)
         default:

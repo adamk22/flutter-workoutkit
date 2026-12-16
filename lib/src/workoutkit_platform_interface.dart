@@ -68,12 +68,6 @@ abstract class WorkoutkitPlatform extends PlatformInterface {
     throw UnimplementedError('presentPreview() has not been implemented.');
   }
 
-  /// Sends [workout] straight to the Workout app on the paired Apple Watch,
-  /// without a preview sheet.
-  Future<void> openInWorkoutApp(Workout workout) {
-    throw UnimplementedError('openInWorkoutApp() has not been implemented.');
-  }
-
   /// Whether the device supports scheduling workouts.
   Future<bool> schedulerIsSupported() {
     throw UnimplementedError(

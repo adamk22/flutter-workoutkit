@@ -36,11 +36,6 @@ class MockWorkoutkitPlatform
   @override
   Future<void> presentPreview(Workout workout) async => presented.add(workout);
 
-  final opened = <Workout>[];
-
-  @override
-  Future<void> openInWorkoutApp(Workout workout) async => opened.add(workout);
-
   @override
   Future<bool> schedulerIsSupported() async => true;
 
@@ -117,22 +112,6 @@ void main() {
             (e) => e.code, 'code', WorkoutkitErrorCode.unsupportedPlatform)),
       );
       expect(fake.presented, hasLength(1));
-      debugDefaultTargetPlatformOverride = null;
-    });
-
-    test('openInWorkoutApp forwards on iOS and rejects other platforms',
-        () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      await WorkoutKit.openInWorkoutApp(sampleTempoPaceRun);
-      expect(fake.opened, [sampleTempoPaceRun]);
-
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      await expectLater(
-        WorkoutKit.openInWorkoutApp(sampleTempoPaceRun),
-        throwsA(isA<WorkoutkitException>().having(
-            (e) => e.code, 'code', WorkoutkitErrorCode.unsupportedPlatform)),
-      );
-      expect(fake.opened, hasLength(1));
       debugDefaultTargetPlatformOverride = null;
     });
 
