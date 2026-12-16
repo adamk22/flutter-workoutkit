@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+// Material moved to package:material_ui in Flutter 3.47; keep the SDK import
+// until the minimum Flutter version allows switching.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -1,5 +1,8 @@
 // Runs against the real iOS plugin in a simulator or on a device:
 //   cd example && flutter test integration_test
+// Material moved to package:material_ui in Flutter 3.47; keep the SDK import
+// until the minimum Flutter version allows switching.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

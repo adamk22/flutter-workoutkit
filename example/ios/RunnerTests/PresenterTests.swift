@@ -36,7 +36,8 @@ final class PresenterTests: XCTestCase {
     /// Waits for UIKit's (asynchronous) presentation and dismissal.
     private func waitUntil(
         _ condition: @escaping () -> Bool,
-        timeout: TimeInterval = 3,
+        // Generous: a cold simulator on CI can take seconds to present.
+        timeout: TimeInterval = 10,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
