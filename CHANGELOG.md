@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## [1.0.1]
 
 ### Fixed
 
 - A flaky iOS presenter test that timed out on cold CI simulators.
 - `flutter analyze` failing on Flutter 3.47+, which deprecates `package:flutter/material.dart`.
+- README images, which loaded from an external site that no longer serves them, now ship with the package.
+
+### Changed
+
+- README: new hero image, flow diagram and custom workout illustration, plus pub.dev screenshots.
+- CI pins the Flutter version, runs one iOS job on pull requests and the full iOS matrix on `main` and nightly.
 
 ## [1.0.0]
 
