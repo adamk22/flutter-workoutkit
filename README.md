@@ -11,7 +11,7 @@
 
 A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentation/workoutkit). Use it to build custom workouts in Dart, then preview, validate, export and schedule them for the Workout app on Apple Watch.
 
-> **Requirements:** iOS 17.0+ and an Apple Watch paired with the iPhone to actually run workouts. Pool swim goals and step names need iOS 18.0+. Android is not supported: the widgets render nothing and the API calls throw.
+> **Requirements:** iOS 17.0+ and an Apple Watch paired with the iPhone to actually run workouts. Pool swim goals and step names need iOS 18.0+. [Workout zones](#-workout-zones-ios-27-only) need iOS 27+ and HealthKit. Android is not supported: the widgets render nothing and the API calls throw.
 
 ## 📦 Stability
 
@@ -27,6 +27,7 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 - **Validate** a workout against WorkoutKit's own rules before showing it, with structured issues (code and path) you can localize.
 - **Value semantics:** all models support `==`, `hashCode` and `copyWith`.
 - **Export and import** workouts in WorkoutKit's binary format.
+- **Workout zones (iOS 27+ only):** read the person's own heart rate and cycling power zones from HealthKit, and turn a zone alert into exact bpm or watts.
 
 ## 🧭 How it works
 
@@ -221,6 +222,42 @@ final max = await WorkoutScheduler.maxAllowedScheduledWorkoutCount();
 
 Dates are local time with minute precision. Each scheduled workout has a plan `id` (a UUID). You can set your own `id` on any workout, or let WorkoutKit generate one.
 
+## 💓 Workout zones (iOS 27+ only)
+
+> **iOS 27 only.** This is the one feature that needs HealthKit. Everything else in the plugin works without it, and apps that don't call `WorkoutZones` need no changes.
+
+iOS 27 added heart rate and cycling power zones to HealthKit. `WorkoutZones` reads the person's preferred zones: the ones they set in Health settings, or the ones the system calculated.
+
+**Setup** (in your app, only if you use `WorkoutZones`):
+
+1. Enable the **HealthKit** capability for your app target in Xcode.
+2. Add `NSHealthShareUsageDescription` to `Info.plist`, e.g. *"Shows your heart rate zones when you build a workout."*
+3. Build with **Xcode 27 or later**. Apps built with an older Xcode compile fine, but `isSupported` is `false`.
+
+```dart
+if (!await WorkoutZones.isSupported()) return; // false below iOS 27
+
+await WorkoutZones.requestAuthorization(); // heart rate and cycling power
+final zones = await WorkoutZones.preferredZones(WorkoutZoneType.heartRate);
+if (zones == null) return; // no zones yet (e.g. no age or heart rate data)
+
+for (final zone in zones.zones) {
+  print('Zone ${zone.number}: ${zone.minimum ?? '…'}–${zone.maximum ?? '…'} bpm');
+}
+
+// What "zone 3" means for this person, in bpm:
+final alert = HeartRateZoneAlert(zone: 3);
+final range = alert.toRangeAlert(zones); // HeartRateRangeAlert(142–156), or null
+zones.zoneFor(150)?.number;              // 3
+```
+
+- `preferredZones` returns `null` when the person has no zones for that metric. Cycling power zones need a functional threshold power in Health.
+- The first zone has no `minimum` and the last has no `maximum`, so `toRangeAlert` returns `null` for them. Thresholds are in bpm (`WorkoutZoneType.heartRate`) or watts (`WorkoutZoneType.cyclingPower`).
+- HealthKit can have 3 to 9 zones, while `HeartRateZoneAlert` accepts zones 1 to 5. A zone the configuration doesn't have resolves to `null`.
+- `PowerZoneAlert` has the same `resolve` and `toRangeAlert` helpers for cycling power zones.
+- You don't need `WorkoutZones` for zone alerts to work on the Watch. The Workout app already uses the person's zones. Use it to show real numbers in your own UI.
+- Below iOS 27 the calls throw `UNSUPPORTED_OS`. A missing capability or usage description throws `HEALTH_PERMISSION_ERROR` instead of crashing.
+
 ## ✅ Validation
 
 WorkoutKit **crashes the app** when it is given an unsupported combination, such as an activity a pacer workout doesn't support or a goal that isn't valid for the activity. The plugin runs WorkoutKit's `supports…` checks before building every workout and turns failures into errors. You can also run the checks yourself:
@@ -279,6 +316,7 @@ Native failures are thrown as `WorkoutkitException`, which has a `code`, a `mess
 | `UNSUPPORTED_PLATFORM` | Called on a platform other than iOS. |
 | `WATCH_NOT_PAIRED` | WorkoutKit reported that no Apple Watch is paired. |
 | `WORKOUT_APP_NOT_INSTALLED` | WorkoutKit reported that the Workout app isn't installed on the Watch. |
+| `HEALTH_PERMISSION_ERROR` | `WorkoutZones` (iOS 27): the HealthKit capability or `NSHealthShareUsageDescription` is missing, or HealthKit refused access. |
 | `UNKNOWN` | Any other native error; see `message`. |
 
 ## 🔁 Migrating from 0.0.x to 1.0.0
@@ -312,6 +350,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Running `just check` runs the analyzer, 
 - ✅ Graceful errors instead of native crashes
 - ✅ Tests (Dart, Swift and integration)
 - ✅ Swift Package Manager support (CocoaPods still works)
+- ✅ Workout zones from HealthKit (iOS 27+)
 - ❌ macOS support (WorkoutKit's scheduler and preview exist on macOS 15)
 - ❌ (Long term) Explore options for supporting Android
 

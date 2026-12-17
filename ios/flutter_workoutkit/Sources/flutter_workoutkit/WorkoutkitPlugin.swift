@@ -6,10 +6,11 @@ import WorkoutKit
 /// All state is only touched on the main thread (Flutter calls `handle` there
 /// and async work hops back with `@MainActor` tasks), hence `@unchecked`.
 public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendable {
-    private let healthStore = HKHealthStore()
+    private let healthStore: HKHealthStore
     private let scheduler: WorkoutScheduling
     private let schedulerIsSupported: () -> Bool
     private let maxAllowedScheduledWorkoutCount: Int
+    private let zones: WorkoutZoneProviding
     private var previewPresenter: WorkoutPreviewPresenter?
 
     override public convenience init() {
@@ -24,11 +25,15 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
     init(
         scheduler: WorkoutScheduling,
         schedulerIsSupported: @escaping () -> Bool,
-        maxAllowedScheduledWorkoutCount: Int
+        maxAllowedScheduledWorkoutCount: Int,
+        zones: WorkoutZoneProviding? = nil
     ) {
         self.scheduler = scheduler
         self.schedulerIsSupported = schedulerIsSupported
         self.maxAllowedScheduledWorkoutCount = maxAllowedScheduledWorkoutCount
+        let healthStore = HKHealthStore()
+        self.healthStore = healthStore
+        self.zones = zones ?? HealthKitWorkoutZones(healthStore: healthStore)
         super.init()
     }
 
@@ -87,6 +92,8 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
             presentPreview(call.arguments, result)
         case let method where method.hasPrefix("scheduler."):
             handleScheduler(String(method.dropFirst("scheduler.".count)), call.arguments, result)
+        case let method where method.hasPrefix("zones."):
+            handleZones(String(method.dropFirst("zones.".count)), call.arguments, result)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -207,6 +214,30 @@ public final class WorkoutkitPlugin: NSObject, FlutterPlugin, @unchecked Sendabl
             "date": SchedulerDate.json(scheduled.date),
             "complete": scheduled.complete,
         ]
+    }
+
+    // MARK: Workout zones (iOS 27)
+
+    private func handleZones(_ method: String, _ arguments: Any?, _ result: @escaping FlutterResult) {
+        let zones = self.zones
+        switch method {
+        case "isSupported":
+            result(zones.isSupported)
+        case "requestAuthorization":
+            respondAsync(result) {
+                let json = try JSONReader(any: arguments)
+                let kinds = try json.enumValues("types", WorkoutZoneKind.names)
+                try await zones.requestAuthorization(kinds)
+                return nil
+            }
+        case "preferred":
+            respondAsync(result) {
+                let json = try JSONReader(any: arguments)
+                return try await zones.preferredZones(json.enumValue("type", WorkoutZoneKind.names))
+            }
+        default:
+            result(FlutterMethodNotImplemented)
+        }
     }
 
     // MARK: HealthKit (deprecated on the Dart side)

@@ -95,6 +95,22 @@ struct JSONReader {
         }
     }
 
+    /// Reads an array of strings, each mapped through `table`.
+    func enumValues<T>(_ key: String, _ table: [String: T]) throws -> [T] {
+        guard let array = value(key) as? [Any] else {
+            throw WorkoutkitError.invalidArgument(path: keyPath(key), expected: "array")
+        }
+        return try array.enumerated().map { index, element in
+            guard let raw = element as? String, let value = table[raw] else {
+                throw WorkoutkitError.invalidArgument(
+                    path: "\(keyPath(key))[\(index)]",
+                    expected: "one of \(table.keys.sorted().joined(separator: ", "))"
+                )
+            }
+            return value
+        }
+    }
+
     /// Reads a string and maps it through `table`, throwing on unknown values.
     func enumValue<T>(_ key: String, _ table: [String: T]) throws -> T {
         let raw = try string(key)

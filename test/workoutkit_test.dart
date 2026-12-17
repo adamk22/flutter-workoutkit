@@ -74,6 +74,29 @@ class MockWorkoutkitPlatform
 
   @override
   Future<void> schedulerRemoveAll() async => scheduled.clear();
+
+  final zoneAuthorizationRequests = <Set<WorkoutZoneType>>[];
+
+  @override
+  Future<bool> zonesIsSupported() async => true;
+
+  @override
+  Future<void> zonesRequestAuthorization(Set<WorkoutZoneType> types) async =>
+      zoneAuthorizationRequests.add(types);
+
+  @override
+  Future<WorkoutZoneConfiguration?> zonesPreferred(
+          WorkoutZoneType type) async =>
+      type == WorkoutZoneType.heartRate
+          ? const WorkoutZoneConfiguration(
+              type: WorkoutZoneType.heartRate,
+              source: WorkoutZoneSource.system,
+              zones: [
+                WorkoutZone(index: 0, maximum: 120),
+                WorkoutZone(index: 1, minimum: 120),
+              ],
+            )
+          : null;
 }
 
 void main() {
@@ -125,6 +148,46 @@ void main() {
       expect(await WorkoutScheduler.scheduledWorkouts(), hasLength(1));
       await WorkoutScheduler.remove(s);
       expect(await WorkoutScheduler.scheduledWorkouts(), isEmpty);
+    });
+
+    group('WorkoutZones', () {
+      tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      test('forwards to the platform on iOS', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        expect(await WorkoutZones.isSupported(), isTrue);
+        await WorkoutZones.requestAuthorization();
+        await WorkoutZones.requestAuthorization(
+            types: {WorkoutZoneType.heartRate});
+        expect(fake.zoneAuthorizationRequests, [
+          {WorkoutZoneType.heartRate, WorkoutZoneType.cyclingPower},
+          {WorkoutZoneType.heartRate},
+        ]);
+        final zones =
+            await WorkoutZones.preferredZones(WorkoutZoneType.heartRate);
+        expect(zones!.zones, hasLength(2));
+        expect(await WorkoutZones.preferredZones(WorkoutZoneType.cyclingPower),
+            isNull);
+      });
+
+      test('rejects an empty type set', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        await expectLater(
+            WorkoutZones.requestAuthorization(types: {}), throwsArgumentError);
+        expect(fake.zoneAuthorizationRequests, isEmpty);
+      });
+
+      test('is unsupported on other platforms', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        expect(await WorkoutZones.isSupported(), isFalse);
+        final unsupported = throwsA(isA<WorkoutkitException>().having(
+            (e) => e.code, 'code', WorkoutkitErrorCode.unsupportedPlatform));
+        await expectLater(WorkoutZones.requestAuthorization(), unsupported);
+        await expectLater(
+            WorkoutZones.preferredZones(WorkoutZoneType.heartRate),
+            unsupported);
+        expect(fake.zoneAuthorizationRequests, isEmpty);
+      });
     });
   });
 }

@@ -49,7 +49,12 @@ jobs:
         # Pull requests run only the latest runtime: three macOS jobs per PR
         # ran out of hosted runners. Pushes to main, the nightly schedule and
         # manual runs test all three.
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"}]' || '[{"ios":"17.5","runner":"macos-15","xcode":"^16.0"},{"ios":"18.6","runner":"macos-15","xcode":"^16.0"},{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"}]') }}
+        #
+        # The xcode-27 image builds with the iOS 27 SDK and tests on an iOS 27
+        # simulator, the only setup that compiles and runs the workout zones
+        # code (`#if compiler(>=6.4)`). Pull requests use it; the Xcode 26
+        # job then only runs on main, nightly and manual runs.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"ios":"latest","runner":"xcode-27","xcode":"latest-stable"}]' || '[{"ios":"17.5","runner":"macos-15","xcode":"^16.0"},{"ios":"18.6","runner":"macos-15","xcode":"^16.0"},{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"},{"ios":"latest","runner":"xcode-27","xcode":"latest-stable"}]') }}
     defaults:
       run:
         # Flutter's SwiftPM integration for plugin example apps requires the

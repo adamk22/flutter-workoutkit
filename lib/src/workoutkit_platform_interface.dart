@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'classes/index.dart';
+import 'enums/index.dart';
 import 'workoutkit_method_channel.dart';
 
 /// The platform interface for the workoutkit plugin.
@@ -117,5 +118,21 @@ abstract class WorkoutkitPlatform extends PlatformInterface {
   /// Removes all of the app's scheduled workouts.
   Future<void> schedulerRemoveAll() {
     throw UnimplementedError('schedulerRemoveAll() has not been implemented.');
+  }
+
+  /// Whether workout zones can be read (iOS 27+, built with the iOS 27 SDK).
+  Future<bool> zonesIsSupported() {
+    throw UnimplementedError('zonesIsSupported() has not been implemented.');
+  }
+
+  /// Requests HealthKit read access for workout zones of [types].
+  Future<void> zonesRequestAuthorization(Set<WorkoutZoneType> types) {
+    throw UnimplementedError(
+        'zonesRequestAuthorization() has not been implemented.');
+  }
+
+  /// The person's preferred zones for [type], or `null` if none exist.
+  Future<WorkoutZoneConfiguration?> zonesPreferred(WorkoutZoneType type) {
+    throw UnimplementedError('zonesPreferred() has not been implemented.');
   }
 }

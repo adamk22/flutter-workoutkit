@@ -76,6 +76,8 @@ abstract final class WorkoutkitErrorCode {
   /// Exporting or importing a workout plan failed.
   static const serialization = 'SERIALIZATION_ERROR';
 
-  /// Requesting HealthKit permissions failed.
+  /// Requesting HealthKit permissions failed, the app lacks the HealthKit
+  /// capability or `NSHealthShareUsageDescription`, or HealthKit refused to
+  /// read data (e.g. workout zones) because access wasn't granted.
   static const healthPermission = 'HEALTH_PERMISSION_ERROR';
 }

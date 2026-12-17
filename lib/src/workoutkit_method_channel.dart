@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'classes/index.dart';
+import 'enums/index.dart';
 import 'classes/scheduled_workout.dart' show dateToComponents;
 import 'utils/json.dart';
 import 'workoutkit_exception.dart';
@@ -108,4 +109,27 @@ class MethodChannelWorkoutkit extends WorkoutkitPlatform {
 
   @override
   Future<void> schedulerRemoveAll() => _invoke<void>('scheduler.removeAll');
+
+  @override
+  Future<bool> zonesIsSupported() async {
+    try {
+      return await _invoke<bool>('zones.isSupported') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> zonesRequestAuthorization(Set<WorkoutZoneType> types) =>
+      _invoke<void>('zones.requestAuthorization', {
+        'types': [for (final type in types) type.name],
+      });
+
+  @override
+  Future<WorkoutZoneConfiguration?> zonesPreferred(WorkoutZoneType type) async {
+    final result = await _invoke<Map>('zones.preferred', {'type': type.name});
+    return result == null
+        ? null
+        : WorkoutZoneConfiguration.fromJson(asJsonMap(result));
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_workoutkit/flutter_workoutkit.dart';
 
 import 'sample_workout.dart';
+import 'zones_tab.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,7 +36,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: DefaultTabController(
-        length: 4,
+        length: 5,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Flutter WorkoutKit Example'),
@@ -44,6 +45,7 @@ class MyApp extends StatelessWidget {
               Tab(text: 'Validate'),
               Tab(text: 'Customize'),
               Tab(text: 'Schedule'),
+              Tab(text: 'Zones (iOS 27)'),
             ]),
           ),
           body: const TabBarView(children: [
@@ -51,6 +53,7 @@ class MyApp extends StatelessWidget {
             ValidateTab(),
             CustomizeTab(),
             ScheduleTab(),
+            ZonesTab(),
           ]),
         ),
       ),
