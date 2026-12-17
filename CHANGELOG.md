@@ -10,7 +10,7 @@
 
 ### Changed
 
-- CI runs pull requests on the `xcode-27` runner (iOS 27 SDK and simulator), so the zones code is compiled and tested. `main` and nightly also keep the Xcode 26 job.
+- CI adds an `xcode-27` job (iOS 27 SDK and simulator), so the zones code is compiled and tested, on pull requests, `main` and nightly. The CocoaPods lint stays on the Xcode 26 job.
 
 ## [1.0.1]
 
