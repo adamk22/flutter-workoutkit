@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1]
+
+### Changed
+
+- README: a sponsor note for [Beepo.dev](https://beepo.dev).
+
 ## [1.1.0]
 
 ### Added
