@@ -26,6 +26,28 @@ class PowerZoneAlert extends WorkoutAlert {
     return {'type': type.name, 'zone': zone, 'metric': metric.name};
   }
 
+  /// This alert's zone in the person's own cycling power [zones], or `null`
+  /// if [zones] isn't a cycling power configuration or has no zone [zone].
+  ///
+  /// Get [zones] with
+  /// `WorkoutZones.preferredZones(WorkoutZoneType.cyclingPower)` (iOS 27+).
+  WorkoutZone? resolve(WorkoutZoneConfiguration zones) =>
+      zones.type == WorkoutZoneType.cyclingPower
+          ? zones.zoneNumber(zone)
+          : null;
+
+  /// A [PowerRangeAlert] with the watt range of this alert's zone in [zones].
+  ///
+  /// Returns `null` when [resolve] does, or when the zone is open-ended (the
+  /// first zone has no lower bound, the last no upper bound).
+  PowerRangeAlert? toRangeAlert(WorkoutZoneConfiguration zones) {
+    final resolved = resolve(zones);
+    final minimum = resolved?.minimum, maximum = resolved?.maximum;
+    if (minimum == null || maximum == null) return null;
+    return PowerRangeAlert(
+        lowerBound: minimum, upperBound: maximum, metric: metric);
+  }
+
   /// Returns a copy with the given fields replaced.
   PowerZoneAlert copyWith({int? zone, WorkoutAlertMetric? metric}) =>
       PowerZoneAlert(zone: zone ?? this.zone, metric: metric ?? this.metric);

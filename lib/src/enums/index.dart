@@ -7,3 +7,5 @@ export 'workout_swimming_location_type.dart';
 export 'workout_alert_type.dart';
 export 'workout_alert_metric.dart';
 export 'unit_speed.dart';
+export 'workout_zone_source.dart';
+export 'workout_zone_type.dart';

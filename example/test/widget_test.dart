@@ -9,5 +9,6 @@ void main() {
     expect(find.text('Validate'), findsOneWidget);
     expect(find.text('Customize'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Zones (iOS 27)'), findsOneWidget);
   });
 }

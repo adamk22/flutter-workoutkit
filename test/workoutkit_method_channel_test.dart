@@ -153,6 +153,58 @@ void main() {
     });
   });
 
+  group('zones', () {
+    final zonesJson = (loadFixture('workout_zones.json') as List)
+        .cast<Map<String, dynamic>>();
+
+    test('isSupported', () async {
+      respond = (_) => true;
+      expect(await platform.zonesIsSupported(), isTrue);
+      expect(calls.single.method, 'zones.isSupported');
+      respond = (_) => null;
+      expect(await platform.zonesIsSupported(), isFalse);
+    });
+
+    test('isSupported is false without a native implementation', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      expect(await platform.zonesIsSupported(), isFalse);
+    });
+
+    test('requestAuthorization sends the type names', () async {
+      await platform.zonesRequestAuthorization(
+          {WorkoutZoneType.heartRate, WorkoutZoneType.cyclingPower});
+      expect(calls.single.method, 'zones.requestAuthorization');
+      expect(calls.single.arguments, {
+        'types': ['heartRate', 'cyclingPower'],
+      });
+    });
+
+    test('preferred parses the configuration', () async {
+      respond = (call) => zonesJson[1];
+      final zones = await platform.zonesPreferred(WorkoutZoneType.cyclingPower);
+      expect(calls.single.method, 'zones.preferred');
+      expect(calls.single.arguments, {'type': 'cyclingPower'});
+      expect(zones, WorkoutZoneConfiguration.fromJson(zonesJson[1]));
+    });
+
+    test('preferred returns null when no zones exist', () async {
+      respond = (_) => null;
+      expect(await platform.zonesPreferred(WorkoutZoneType.heartRate), isNull);
+    });
+
+    test('native errors become WorkoutkitException', () async {
+      respond = (_) => throw PlatformException(
+          code: WorkoutkitErrorCode.unsupportedOS,
+          message: 'Workout zones requires iOS 27.0 or later');
+      await expectLater(
+        platform.zonesPreferred(WorkoutZoneType.heartRate),
+        throwsA(isA<WorkoutkitException>()
+            .having((e) => e.code, 'code', WorkoutkitErrorCode.unsupportedOS)),
+      );
+    });
+  });
+
   test('PlatformException is mapped to WorkoutkitException', () async {
     respond = (_) => throw PlatformException(
         code: WorkoutkitErrorCode.unsupportedOS, message: 'needs iOS 18');

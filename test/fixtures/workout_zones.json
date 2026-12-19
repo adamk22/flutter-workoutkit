@@ -1,0 +1,26 @@
+[
+  {
+    "type": "heartRate",
+    "source": "system",
+    "zones": [
+      {"index": 0, "maximum": 128.0},
+      {"index": 1, "minimum": 128.0, "maximum": 142.0},
+      {"index": 2, "minimum": 142.0, "maximum": 156.0},
+      {"index": 3, "minimum": 156.0, "maximum": 170.0},
+      {"index": 4, "minimum": 170.0}
+    ]
+  },
+  {
+    "type": "cyclingPower",
+    "source": "user",
+    "zones": [
+      {"index": 0, "maximum": 138.0},
+      {"index": 1, "minimum": 138.0, "maximum": 188.0},
+      {"index": 2, "minimum": 188.0, "maximum": 225.0},
+      {"index": 3, "minimum": 225.0, "maximum": 263.0},
+      {"index": 4, "minimum": 263.0, "maximum": 300.0},
+      {"index": 5, "minimum": 300.0, "maximum": 375.0},
+      {"index": 6, "minimum": 375.0}
+    ]
+  }
+]

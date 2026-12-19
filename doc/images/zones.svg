@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380" role="img" aria-labelledby="t d">
+  <title id="t">Workout zones on iOS 27</title>
+  <desc id="d">WorkoutZones reads the person's heart rate zones from HealthKit. HeartRateZoneAlert zone 3 then resolves to that person's own range, 142 to 156 BPM.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D0B14"/>
+      <stop offset="1" stop-color="#1D1436"/>
+    </linearGradient>
+    <linearGradient id="z1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB4FF"/><stop offset="1" stop-color="#3E6CD6"/></linearGradient>
+    <linearGradient id="z2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BE6F7"/><stop offset="1" stop-color="#1A9FB3"/></linearGradient>
+    <linearGradient id="z3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CF5AE"/><stop offset="1" stop-color="#27B562"/></linearGradient>
+    <linearGradient id="z4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2E46A"/><stop offset="1" stop-color="#B8A51E"/></linearGradient>
+    <linearGradient id="z5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8FA6"/><stop offset="1" stop-color="#D63E62"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#B89BFF"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="380" rx="24" fill="url(#bg)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="56" y="62" fill="#B89BFF" font-size="16" font-weight="600" letter-spacing="2.5">WORKOUT ZONES</text>
+    <rect x="234" y="44" width="78" height="24" rx="12" fill="#9F6BFF"/>
+    <text x="273" y="61" fill="#FFFFFF" font-size="13" font-weight="700" text-anchor="middle">iOS 27+</text>
+    <text x="1224" y="62" fill="#A9A3BA" font-size="14" text-anchor="end">the person's own zones, from HealthKit</text>
+
+    <!-- input card -->
+    <rect x="56" y="130" width="300" height="140" rx="16" fill="#FFFFFF" fill-opacity="0.04" stroke="#9F6BFF" stroke-opacity="0.7" stroke-dasharray="6 6"/>
+    <text x="206" y="172" fill="#A9A3BA" font-size="13" text-anchor="middle">your workout says</text>
+    <text x="206" y="206" fill="#FFFFFF" font-size="17" font-weight="700" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace">HeartRateZoneAlert</text>
+    <text x="206" y="232" fill="#8CF5AE" font-size="17" font-weight="700" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace">(zone: 3)</text>
+    <text x="206" y="302" fill="#B89BFF" font-size="14" font-weight="600" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace">WorkoutZones.preferredZones</text>
+    <text x="206" y="324" fill="#A9A3BA" font-size="13" text-anchor="middle">reads these zones from Health</text>
+
+    <path d="M366 200H404" stroke="#B89BFF" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+    <!-- baseline -->
+    <path d="M420 270H1224" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="2"/>
+
+    <!-- zone bars -->
+    <rect x="420" y="210" width="150" height="60" rx="10" fill="url(#z1)" fill-opacity="0.55"/>
+    <rect x="583" y="185" width="150" height="85" rx="10" fill="url(#z2)" fill-opacity="0.55"/>
+    <rect x="746" y="160" width="150" height="110" rx="10" fill="url(#z3)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <rect x="909" y="135" width="150" height="135" rx="10" fill="url(#z4)" fill-opacity="0.55"/>
+    <rect x="1072" y="110" width="150" height="160" rx="10" fill="url(#z5)" fill-opacity="0.55"/>
+
+    <g font-size="16" font-weight="700" text-anchor="middle">
+      <text x="495" y="302" fill="#8FB4FF" fill-opacity="0.75">Zone 1</text>
+      <text x="658" y="302" fill="#6BE6F7" fill-opacity="0.75">Zone 2</text>
+      <text x="821" y="302" fill="#8CF5AE">Zone 3</text>
+      <text x="984" y="302" fill="#F2E46A" fill-opacity="0.75">Zone 4</text>
+      <text x="1147" y="302" fill="#FF8FA6" fill-opacity="0.75">Zone 5</text>
+    </g>
+    <g font-size="13" fill="#A9A3BA" text-anchor="middle">
+      <text x="495" y="324">under 128 BPM</text>
+      <text x="658" y="324">128–142 BPM</text>
+      <text x="821" y="324" fill="#FFFFFF">142–156 BPM</text>
+      <text x="984" y="324">156–170 BPM</text>
+      <text x="1147" y="324">170+ BPM</text>
+    </g>
+
+    <!-- result callout -->
+    <g transform="translate(736 96)">
+      <rect width="170" height="46" rx="10" fill="#000000" fill-opacity="0.45" stroke="#8CF5AE" stroke-opacity="0.8"/>
+      <text x="85" y="19" fill="#A9A3BA" font-size="11" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace">toRangeAlert(zones)</text>
+      <text x="85" y="37" fill="#FFFFFF" font-size="14" font-weight="700" text-anchor="middle">♥ 142–156 BPM</text>
+    </g>
+  </g>
+</svg>

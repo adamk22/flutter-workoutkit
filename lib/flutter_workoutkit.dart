@@ -3,6 +3,7 @@ export 'src/enums/index.dart';
 export 'src/samples/index.dart';
 export 'src/workout_preview_button.dart';
 export 'src/workout_scheduler.dart';
+export 'src/workout_zones.dart';
 export 'src/workoutkit_exception.dart';
 
 import 'package:flutter/foundation.dart';

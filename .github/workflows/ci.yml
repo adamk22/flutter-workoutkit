@@ -49,7 +49,12 @@ jobs:
         # Pull requests run only the latest runtime: three macOS jobs per PR
         # ran out of hosted runners. Pushes to main, the nightly schedule and
         # manual runs test all three.
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"}]' || '[{"ios":"17.5","runner":"macos-15","xcode":"^16.0"},{"ios":"18.6","runner":"macos-15","xcode":"^16.0"},{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"}]') }}
+        #
+        # The xcode-27 image builds with the iOS 27 SDK and tests on an iOS 27
+        # simulator, the only setup that compiles and runs the workout zones
+        # code (`#if compiler(>=6.4)`). Pull requests run it next to the
+        # Xcode 26 job.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"},{"ios":"latest","runner":"xcode-27","xcode":"latest-stable"}]' || '[{"ios":"17.5","runner":"macos-15","xcode":"^16.0"},{"ios":"18.6","runner":"macos-15","xcode":"^16.0"},{"ios":"latest","runner":"macos-latest","xcode":"latest-stable"},{"ios":"latest","runner":"xcode-27","xcode":"latest-stable"}]') }}
     defaults:
       run:
         # Flutter's SwiftPM integration for plugin example apps requires the
@@ -75,8 +80,12 @@ jobs:
             xcrun simctl list -j runtimes | python3 -c '
           import json, sys
           want = sys.argv[1]
+          # Skip runtimes that cannot run an iPhone 15, like the Xcode 27
+          # device-specific ones (e.g. iOS-27-2-iPhone19-4).
           rts = [r for r in json.load(sys.stdin)["runtimes"]
-                 if r["isAvailable"] and ".iOS-" in r["identifier"]]
+                 if r["isAvailable"] and ".iOS-" in r["identifier"]
+                 and any(d.get("name") == "iPhone 15"
+                         for d in r.get("supportedDeviceTypes", [{"name": "iPhone 15"}]))]
           key = lambda r: [int(p) for p in r["version"].split(".")]
           rts = rts if want == "latest" else [r for r in rts if r["version"] == want or r["version"].startswith(want + ".")]
           print(sorted(rts, key=key)[-1]["identifier"] if rts else "")
@@ -97,6 +106,10 @@ jobs:
         if: matrix.ios == 'latest'
         working-directory: flutter_workoutkit/example
         run: flutter test integration_test -d "$SIM"
+      # Not on Xcode 27: lint pulls the `Flutter` pod from CocoaPods trunk,
+      # which declares iOS 11, and Xcode 27 rejects deployment targets below
+      # iOS 15. The podspec doesn't depend on the Xcode version, so the
+      # Xcode 26 job covers it.
       - name: CocoaPods podspec lint
-        if: matrix.ios == 'latest'
+        if: matrix.ios == 'latest' && matrix.runner == 'macos-latest'
         run: pod lib lint ios/flutter_workoutkit.podspec --configuration=Debug --skip-tests --use-modular-headers --use-libraries

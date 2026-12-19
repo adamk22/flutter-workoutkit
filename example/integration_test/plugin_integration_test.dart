@@ -68,6 +68,23 @@ void main() {
         greaterThan(0));
   });
 
+  testWidgets('workout zones are supported only on iOS 27+', (tester) async {
+    final version = (await Workoutkit.getPlatformVersion())!;
+    final major = int.parse(version.substring(4).split('.').first);
+    final supported = await WorkoutZones.isSupported();
+    if (major < 27) {
+      expect(supported, isFalse);
+      await expectLater(
+        WorkoutZones.preferredZones(WorkoutZoneType.heartRate),
+        throwsA(isA<WorkoutkitException>()
+            .having((e) => e.code, 'code', WorkoutkitErrorCode.unsupportedOS)),
+      );
+    } else {
+      // The iOS 27 SDK (Xcode 27) is needed too; CI builds iOS 27 with it.
+      expect(supported, isTrue);
+    }
+  });
+
   testWidgets('presentPreview rejects unsupported workouts', (tester) async {
     await expectLater(
       WorkoutKit.presentPreview(PacerWorkout(

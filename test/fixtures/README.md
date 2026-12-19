@@ -13,6 +13,15 @@ read by both test suites:
 When you add or change a serialized field, update the fixture and both test
 suites in the same change.
 
+## Workout zones (iOS 27)
+
+`workout_zones.json` is the shape the native side sends for
+`WorkoutZones.preferredZones`: one heart rate and one cycling power
+configuration. `test/models/workout_zones_test.dart` parses it, and the Swift
+`WorkoutZonesTests` feed it through the plugin with a fake zone provider and
+check that `WorkoutZoneSerializer` produces the same keys from real HealthKit
+zones (iOS 27 simulators only).
+
 ## Other fixtures
 
 | File | Produced by | Regenerate? |

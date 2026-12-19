@@ -24,6 +24,9 @@ enum WorkoutkitError: Error, Equatable, Sendable, CustomStringConvertible {
     case watchNotPaired
     /// WorkoutKit's `StateError.workoutApplicationNotInstalled`.
     case workoutAppNotInstalled
+    /// HealthKit authorization failed, or the app lacks the HealthKit
+    /// capability or usage description.
+    case healthPermission(String)
     /// Any other error, with its description.
     case unknown(String)
 
@@ -38,6 +41,7 @@ enum WorkoutkitError: Error, Equatable, Sendable, CustomStringConvertible {
         case .alreadyPresenting: return "ALREADY_PRESENTING"
         case .watchNotPaired: return "WATCH_NOT_PAIRED"
         case .workoutAppNotInstalled: return "WORKOUT_APP_NOT_INSTALLED"
+        case .healthPermission: return "HEALTH_PERMISSION_ERROR"
         case .unknown: return "UNKNOWN"
         }
     }
@@ -58,7 +62,7 @@ enum WorkoutkitError: Error, Equatable, Sendable, CustomStringConvertible {
             return "No Apple Watch is paired with this iPhone"
         case .workoutAppNotInstalled:
             return "The Workout app is not installed on the paired Apple Watch"
-        case let .unknown(message):
+        case let .unknown(message), let .healthPermission(message):
             return message
         case let .unsupportedWorkout(issues):
             return "Workout not supported by WorkoutKit: " + issues.map(\.message).joined(separator: "; ")
@@ -84,7 +88,7 @@ enum WorkoutkitError: Error, Equatable, Sendable, CustomStringConvertible {
         case let .invalidArgument(path, _):
             return [ValidationIssue(code: .invalidWorkout, path: Self.relative(path), message: description)]
         case .notFound, .serialization, .noPresenter, .alreadyPresenting,
-             .watchNotPaired, .workoutAppNotInstalled, .unknown:
+             .watchNotPaired, .workoutAppNotInstalled, .healthPermission, .unknown:
             return [ValidationIssue(code: .invalidWorkout, path: nil, message: description)]
         }
     }

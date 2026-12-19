@@ -21,6 +21,26 @@ class HeartRateZoneAlert extends WorkoutAlert {
     return {'type': type.name, 'zone': zone};
   }
 
+  /// This alert's zone in the person's own heart rate [zones], or `null` if
+  /// [zones] isn't a heart rate configuration or has no zone [zone].
+  ///
+  /// Get [zones] with `WorkoutZones.preferredZones(WorkoutZoneType.heartRate)`
+  /// (iOS 27+).
+  WorkoutZone? resolve(WorkoutZoneConfiguration zones) =>
+      zones.type == WorkoutZoneType.heartRate ? zones.zoneNumber(zone) : null;
+
+  /// A [HeartRateRangeAlert] with the bpm range of this alert's zone in
+  /// [zones], e.g. to show or store exact numbers.
+  ///
+  /// Returns `null` when [resolve] does, or when the zone is open-ended (the
+  /// first zone has no lower bound, the last no upper bound).
+  HeartRateRangeAlert? toRangeAlert(WorkoutZoneConfiguration zones) {
+    final resolved = resolve(zones);
+    final minimum = resolved?.minimum, maximum = resolved?.maximum;
+    if (minimum == null || maximum == null) return null;
+    return HeartRateRangeAlert(lowerBound: minimum, upperBound: maximum);
+  }
+
   /// Returns a copy with the given fields replaced.
   HeartRateZoneAlert copyWith({int? zone}) =>
       HeartRateZoneAlert(zone: zone ?? this.zone);
