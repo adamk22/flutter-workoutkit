@@ -49,7 +49,7 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 
 ```yaml
 dependencies:
-  flutter_workoutkit: ^1.0.0
+  flutter_workoutkit: ^1.1.0
 ```
 
 Set your iOS deployment target to **17.0** or higher in Xcode (Runner target → Minimum Deployments). If your app still uses CocoaPods, set it in `ios/Podfile` too:
@@ -149,7 +149,7 @@ Durations are sent exactly; `unit` only controls how the Watch displays them.
 
 | Alert | Notes |
 |---|---|
-| `HeartRateZoneAlert(zone: 1–5)` | Uses the zones configured in the Workout app. |
+| `HeartRateZoneAlert(zone: 1–5)` | Uses the zones configured in the Workout app. On iOS 27+, [`WorkoutZones`](#-workout-zones-ios-27-only) shows them in bpm. |
 | `HeartRateRangeAlert(lowerBound:, upperBound:)` | Beats per minute. |
 | `CadenceRangeAlert` / `CadenceThresholdAlert` | Steps or revolutions per minute. |
 | `PowerZoneAlert` / `PowerRangeAlert` / `PowerThresholdAlert` | Watts. The `average` metric needs iOS 17.4+. |
@@ -223,6 +223,10 @@ final max = await WorkoutScheduler.maxAllowedScheduledWorkoutCount();
 Dates are local time with minute precision. Each scheduled workout has a plan `id` (a UUID). You can set your own `id` on any workout, or let WorkoutKit generate one.
 
 ## 💓 Workout zones (iOS 27+ only)
+
+<p align="center">
+  <img src="doc/images/zones.svg" width="100%" alt="WorkoutZones reads the person's heart rate zones from HealthKit, so HeartRateZoneAlert zone 3 resolves to their own range, 142 to 156 BPM.">
+</p>
 
 > **iOS 27 only.** This is the one feature that needs HealthKit. Everything else in the plugin works without it, and apps that don't call `WorkoutZones` need no changes.
 

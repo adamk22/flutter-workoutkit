@@ -7,6 +7,7 @@
 - `WorkoutZones` (**iOS 27+ only**): read the person's preferred heart rate and cycling power zones from HealthKit with `isSupported`, `requestAuthorization` and `preferredZones`. New `WorkoutZoneConfiguration`, `WorkoutZone`, `WorkoutZoneType` and `WorkoutZoneSource` models. Needs the HealthKit capability and `NSHealthShareUsageDescription` in apps that use it, and an app built with Xcode 27. Nothing changes for apps that don't use it.
 - `HeartRateZoneAlert.resolve`/`toRangeAlert` and `PowerZoneAlert.resolve`/`toRangeAlert` turn a zone number into the person's bpm or watt range.
 - Example app: a "Zones (iOS 27)" tab.
+- README: a "Workout zones" section with a new zones diagram.
 
 ### Changed
 
