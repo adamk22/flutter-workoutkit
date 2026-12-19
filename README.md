@@ -13,6 +13,8 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 
 > **Requirements:** iOS 17.0+ and an Apple Watch paired with the iPhone to actually run workouts. Pool swim goals and step names need iOS 18.0+. [Workout zones](#-workout-zones-ios-27-only) need iOS 27+ and HealthKit. Android is not supported: the widgets render nothing and the API calls throw.
 
+> **Sponsored by [Beepo.dev](https://beepo.dev)** · Beepo delivers cards to your phone and brings back your taps and replies, so your apps and agents can ask a person and get an answer. [Try Beepo →](https://beepo.dev)
+
 ## 📦 Stability
 
 1.0.0 is the first stable release; the API follows [semantic versioning](https://semver.org). Upgrading from 0.0.x? See the [migration guide](#-migrating-from-00x-to-100) and the [CHANGELOG](CHANGELOG.md). Please report issues and feature requests on [GitHub](https://github.com/adamk22/flutter-workoutkit).
