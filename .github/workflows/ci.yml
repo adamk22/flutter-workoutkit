@@ -144,14 +144,18 @@ jobs:
           fi
           echo "Runtime: $RUNTIME"
           SIM=$(xcrun simctl create "CI iPhone" "iPhone 15" "$RUNTIME")
-          xcrun simctl boot "$SIM"
+          # Not booted yet: a first boot slows the runner down so much that the
+          # Flutter tool's one-minute limit for reading the Xcode build settings
+          # runs out. xcodebuild boots it once the build is done.
           echo "SIM=$SIM" >> "$GITHUB_ENV"
       - name: Swift unit tests (RunnerTests)
         run: tool/ios_test.sh "$SIM"
       - name: Integration tests
         if: matrix.ios == 'latest'
         working-directory: flutter_workoutkit/example
-        run: flutter test integration_test/plugin_integration_test.dart -d "$SIM"
+        run: |
+          xcrun simctl bootstatus "$SIM" -b
+          flutter test integration_test/plugin_integration_test.dart -d "$SIM"
       # Not on Xcode 27: lint pulls the `Flutter` pod from CocoaPods trunk,
       # which declares iOS 11, and Xcode 27 rejects deployment targets below
       # iOS 15. The podspec doesn't depend on the Xcode version, so the
