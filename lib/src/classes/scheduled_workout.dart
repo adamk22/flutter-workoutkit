@@ -3,7 +3,7 @@ import 'package:flutter_workoutkit/src/utils/json.dart';
 import 'workouts/base_workout.dart';
 import 'package:flutter_workoutkit/src/utils/json_equality.dart';
 
-/// Whether the app may schedule workouts on the user's Apple Watch.
+/// Whether the app may schedule workouts.
 enum SchedulerAuthorizationState {
   /// The user hasn't been asked yet.
   notDetermined,
@@ -18,7 +18,7 @@ enum SchedulerAuthorizationState {
   authorized,
 }
 
-/// A workout scheduled on the user's Apple Watch.
+/// A workout scheduled on the user's Apple Watch or in Health Connect.
 class ScheduledWorkout with JsonValueEquality {
   /// The scheduled workout. Its [Workout.id] identifies the plan.
   final Workout workout;
@@ -26,7 +26,8 @@ class ScheduledWorkout with JsonValueEquality {
   /// The scheduled date (local time, minute precision).
   final DateTime date;
 
-  /// Whether the workout was marked complete.
+  /// Whether the workout was marked complete, or on Android, whether a workout
+  /// app recorded it.
   final bool complete;
 
   /// Creates a new scheduled workout.

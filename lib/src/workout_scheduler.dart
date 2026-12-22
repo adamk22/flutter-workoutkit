@@ -1,10 +1,13 @@
 import 'classes/index.dart';
 import 'workoutkit_platform_interface.dart';
 
-/// Schedules workouts in the Workout app on the user's paired Apple Watch.
+/// Schedules workouts in the Workout app on the user's paired Apple Watch, or
+/// (experimental) as training plans in Health Connect on Android.
 ///
-/// Call [requestAuthorization] first. Scheduling needs a paired Apple Watch
-/// running watchOS 10+; check [isSupported]. Errors are thrown as
+/// Call [requestAuthorization] first. On iOS, scheduling needs a paired Apple
+/// Watch running watchOS 10+. On Android it needs Android 14+, and a scheduled
+/// workout waits in Health Connect until another app reads it: nothing guides
+/// the user through it. Check [isSupported]. Errors are thrown as
 /// `WorkoutkitException`.
 abstract final class WorkoutScheduler {
   static WorkoutkitPlatform get _platform => WorkoutkitPlatform.instance;
@@ -21,6 +24,9 @@ abstract final class WorkoutScheduler {
       _platform.schedulerRequestAuthorization();
 
   /// The maximum number of workouts an app may have scheduled at once.
+  ///
+  /// Health Connect documents no limit, so on Android this is a very large
+  /// number.
   static Future<int> maxAllowedScheduledWorkoutCount() =>
       _platform.schedulerMaxAllowedScheduledWorkoutCount();
 
@@ -35,11 +41,15 @@ abstract final class WorkoutScheduler {
   static Future<List<ScheduledWorkout>> scheduledWorkouts() =>
       _platform.schedulerScheduledWorkouts();
 
-  /// Removes [scheduled] from the Watch.
+  /// Removes [scheduled] from the Watch, or from Health Connect.
   static Future<void> remove(ScheduledWorkout scheduled) =>
       _platform.schedulerRemove(scheduled.id, scheduled.date);
 
   /// Marks [scheduled] as complete.
+  ///
+  /// iOS only: on Android this throws
+  /// `WorkoutkitErrorCode.unsupportedPlatform`, because Health Connect
+  /// completes a plan itself when a workout app records it.
   static Future<void> markComplete(ScheduledWorkout scheduled) =>
       _platform.schedulerMarkComplete(scheduled.id, scheduled.date);
 

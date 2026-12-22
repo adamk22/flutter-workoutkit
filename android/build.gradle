@@ -1,0 +1,71 @@
+group = 'dev.adamkramer.flutter_workoutkit'
+version = '1.0-SNAPSHOT'
+
+buildscript {
+    ext.kotlin_version = '2.1.0'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        // Used only when this module is built on its own; in an app, the
+        // app's versions win.
+        classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+// AGP 9 compiles Kotlin itself unless the app opts out. Older versions need
+// the Kotlin plugin.
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0] as int
+def builtInKotlin = agpMajor >= 9 && findProperty('android.builtInKotlin')?.toString() != 'false'
+if (!builtInKotlin) {
+    apply plugin: 'org.jetbrains.kotlin.android'
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+android {
+    namespace = 'dev.adamkramer.flutter_workoutkit'
+
+    // Training plans are in the API 35 SDK (and Android 14 with SDK
+    // extension 13, which is checked at runtime).
+    compileSdk = 35
+
+    defaultConfig {
+        // Low on purpose: scheduling reports itself as unsupported on older
+        // versions, so adding the plugin doesn't raise an app's minSdk.
+        minSdk = 21
+
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.all {
+            // The JSON contract shared with the Dart and Swift tests.
+            systemProperty 'fixtures', file('../test/fixtures').absolutePath
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

@@ -34,6 +34,49 @@ jobs:
         working-directory: example
       - run: flutter pub publish --dry-run
 
+  android:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Training plans need Android 14 with SDK extension 13, which the API
+        # 35 image has. API 29 checks that older versions report themselves as
+        # unsupported instead of crashing.
+        api: [29, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Build the example app
+        run: flutter build apk --debug
+        working-directory: example
+      - name: Kotlin unit tests
+        if: matrix.api == 35
+        run: ./gradlew :flutter_workoutkit:testDebugUnitTest
+        working-directory: example/android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Health Connect tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: tool/android_integration_test.sh
+
   ios:
     name: iOS ${{ matrix.ios }}
     runs-on: ${{ matrix.runner }}
@@ -105,7 +148,7 @@ jobs:
       - name: Integration tests
         if: matrix.ios == 'latest'
         working-directory: flutter_workoutkit/example
-        run: flutter test integration_test -d "$SIM"
+        run: flutter test integration_test/plugin_integration_test.dart -d "$SIM"
       # Not on Xcode 27: lint pulls the `Flutter` pod from CocoaPods trunk,
       # which declares iOS 11, and Xcode 27 rejects deployment targets below
       # iOS 15. The podspec doesn't depend on the Xcode version, so the

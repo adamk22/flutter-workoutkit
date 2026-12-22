@@ -21,7 +21,7 @@ enum WorkoutValidationIssueCode {
   /// A swim bike run workout has no activities.
   missingActivities,
 
-  /// The workout uses a feature that needs a newer iOS version.
+  /// The workout uses a feature that needs a newer OS version.
   unsupportedOS,
 
   /// The workout data is malformed, or the problem is otherwise unknown.

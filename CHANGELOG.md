@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Experimental Android support** (Android 14+). `WorkoutScheduler` saves custom, single goal and pacer workouts as [Health Connect training plans](https://developer.android.com/health-and-fitness/health-connect/features/training-plans), and lists and removes them. `WorkoutKit.validate` reports what a training plan can't hold. A saved plan waits in Health Connect until another app reads it; nothing guides the user through it. Apps opt in by declaring a permission: see "Android" in the README.
+- Example app: an Android version with the Validate and Schedule tabs.
+
+### Changed
+
+- On Android, calls that used to throw `MissingPluginException` now work or throw a `WorkoutkitException`: `UNSUPPORTED_PLATFORM` for previews, export/import, `markComplete` and `requestHealthPermissions`, and `UNSUPPORTED_OS` for scheduling below Android 14. The minimum Android version of your app doesn't change.
+
 ## [1.1.1]
 
 ### Changed

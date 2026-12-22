@@ -41,7 +41,8 @@ abstract final class WorkoutKit {
 
   /// Checks [workout] against WorkoutKit's rules for this device: supported
   /// activity, goals, alerts and activity ordering, plus OS requirements
-  /// such as iOS 18 for pool swim goals.
+  /// such as iOS 18 for pool swim goals. On Android, checks what a Health
+  /// Connect training plan can hold.
   static Future<WorkoutValidationResult> validate(Workout workout) {
     return WorkoutkitPlatform.instance.validateWorkout(workout);
   }
@@ -67,12 +68,12 @@ abstract final class WorkoutKit {
   }
 
   /// Serializes [workout] using WorkoutKit's own binary format, e.g. to share
-  /// it or store it.
+  /// it or store it. iOS only; use [Workout.toJson] on Android.
   static Future<Uint8List> exportWorkout(Workout workout) {
     return WorkoutkitPlatform.instance.exportWorkout(workout);
   }
 
-  /// Reads a workout previously produced by [exportWorkout].
+  /// Reads a workout previously produced by [exportWorkout]. iOS only.
   static Future<Workout> importWorkout(Uint8List data) {
     return WorkoutkitPlatform.instance.importWorkout(data);
   }

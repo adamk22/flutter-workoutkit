@@ -1,5 +1,5 @@
 name: flutter_workoutkit
-description: "Create, preview, validate and schedule custom workouts for the Apple Watch Workout app using Apple's WorkoutKit."
+description: "Create, preview, validate and schedule custom workouts for the Apple Watch with Apple's WorkoutKit, and (experimental) Health Connect on Android."
 version: 1.1.1
 homepage: https://adamkramer.dev
 repository: https://github.com/adamk22/flutter-workoutkit
@@ -32,5 +32,8 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
+      android:
+        package: dev.adamkramer.flutter_workoutkit
+        pluginClass: WorkoutkitPlugin
       ios:
         pluginClass: WorkoutkitPlugin
