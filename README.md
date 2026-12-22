@@ -52,7 +52,7 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 
 ```yaml
 dependencies:
-  flutter_workoutkit: ^1.1.0
+  flutter_workoutkit: ^1.2.0
 ```
 
 Set your iOS deployment target to **17.0** or higher in Xcode (Runner target → Minimum Deployments). If your app still uses CocoaPods, set it in `ios/Podfile` too:
