@@ -51,6 +51,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Downloading everything in each job gets rate limited (HTTP 429) by
+          # Maven Central.
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
