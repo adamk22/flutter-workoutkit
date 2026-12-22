@@ -1,3 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE"/>
+
+    <application>
+        <!-- Health Connect refuses every call from an app that doesn't handle
+             this intent. The tests never open it. -->
+        <activity
+            android:name="android.app.Activity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>
