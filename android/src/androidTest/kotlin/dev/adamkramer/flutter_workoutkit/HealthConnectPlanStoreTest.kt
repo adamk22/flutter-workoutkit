@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 class HealthConnectPlanStoreTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val store = HealthConnectPlanStore(instrumentation.targetContext, pageSize = 2)
-    private val start = ZonedDateTime.now().plusDays(1).withNano(0)
+    private val start = ZonedDateTime.now().plusYears(1).withNano(0)
 
     private fun <T> await(call: ((Result<T>) -> Unit) -> Unit): T {
         val queue = ArrayBlockingQueue<Result<T>>(1)

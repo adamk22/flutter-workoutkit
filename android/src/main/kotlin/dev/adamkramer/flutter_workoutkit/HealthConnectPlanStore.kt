@@ -84,7 +84,10 @@ internal class HealthConnectPlanStore(
     private fun readPage(pageToken: Long?, previous: List<StoredPlan>, done: (Result<List<StoredPlan>>) -> Unit) {
         val request = ReadRecordsRequestUsingFilters.Builder(PlannedExerciseSessionRecord::class.java)
             .addDataOrigins(DataOrigin.Builder().setPackageName(context.packageName).build())
-            .setTimeRangeFilter(TimeInstantRangeFilter.Builder().setStartTime(Instant.EPOCH).build())
+            .setTimeRangeFilter(
+                // Without an explicit end, plans further ahead are left out.
+                TimeInstantRangeFilter.Builder().setStartTime(Instant.EPOCH).setEndTime(FAR_FUTURE).build(),
+            )
             .setPageSize(pageSize)
         // A page token already implies the order; setting both is rejected.
         if (pageToken == null) request.setAscending(true) else request.setPageToken(pageToken)
@@ -229,5 +232,8 @@ internal class HealthConnectPlanStore(
 
         private const val TRAINING_PLANS_EXTENSION = 13
         private const val NO_MORE_PAGES = -1L
+
+        /** The year 3000. */
+        private val FAR_FUTURE = Instant.ofEpochSecond(32_503_680_000)
     }
 }
