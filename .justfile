@@ -16,7 +16,16 @@ test-ios:
 
 # Integration tests on a booted simulator or connected device.
 test-integration:
-  cd example && flutter test integration_test
+  cd example && flutter test integration_test/plugin_integration_test.dart
+
+# Kotlin unit tests against the shared JSON fixtures (needs the Android SDK).
+test-android:
+  cd example && flutter build apk --config-only --debug
+  cd example/android && ./gradlew :flutter_workoutkit:testDebugUnitTest
+
+# Tests against Health Connect on a running Android 15+ emulator.
+test-android-integration:
+  tool/android_integration_test.sh
 
 refresh-example:
   cd example && flutter clean && flutter pub get

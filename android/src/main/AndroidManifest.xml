@@ -1,0 +1,7 @@
+<!--
+  Deliberately empty. The Health Connect permission is not declared here:
+  every app that uses the plugin would inherit it, including iOS-focused apps
+  that never schedule on Android, and Google Play requires a declaration for
+  it. Apps opt in themselves; see "Android" in the README.
+-->
+<manifest />

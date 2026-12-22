@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Runs the Health Connect tests on the connected emulator or device.
+set -euo pipefail
+cd "$(dirname "$0")/../example"
+
+# A test app that dies only shows up as a lost connection, so say why.
+print_device_log() {
+  echo '--- Crashes'
+  adb logcat -d -b crash -t 200
+  echo '--- Process starts and deaths'
+  adb logcat -d -b events,system -t 5000 |
+    grep -E 'workoutkit|am_(crash|anr|kill|low_memory|wtf)|lowmemorykiller' | tail -n 100
+}
+trap 'print_device_log || true' ERR
+
+flutter build apk --debug
+
+# Only takes effect on versions with training plans; the tests expect
+# UNSUPPORTED_OS on older ones.
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell pm grant com.example.workoutkit_example \
+  android.permission.health.WRITE_PLANNED_EXERCISE || true
+
+flutter test integration_test/android_integration_test.dart
+
+cd android
+./gradlew :flutter_workoutkit:connectedDebugAndroidTest

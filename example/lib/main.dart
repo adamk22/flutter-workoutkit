@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // Material moved to package:material_ui in Flutter 3.47; keep the SDK import
 // until the minimum Flutter version allows switching.
 // ignore: deprecated_member_use
@@ -29,32 +30,34 @@ final Map<String, Workout> samples = {
   '[SwimBikeRun] Triathlon Training': sampleSwimBikeRunWorkout,
 };
 
+/// Android support is experimental: it can validate and schedule workouts,
+/// but has no preview, export or zones.
+bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final tabs = <String, Widget>{
+      if (!isAndroid) 'Preview': const PreviewTab(),
+      'Validate': const ValidateTab(),
+      if (!isAndroid) 'Customize': const CustomizeTab(),
+      'Schedule': const ScheduleTab(),
+      if (!isAndroid) 'Zones (iOS 27)': const ZonesTab(),
+    };
     return MaterialApp(
       home: DefaultTabController(
-        length: 5,
+        length: tabs.length,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Flutter WorkoutKit Example'),
-            bottom: const TabBar(isScrollable: true, tabs: [
-              Tab(text: 'Preview'),
-              Tab(text: 'Validate'),
-              Tab(text: 'Customize'),
-              Tab(text: 'Schedule'),
-              Tab(text: 'Zones (iOS 27)'),
-            ]),
+            bottom: TabBar(
+              isScrollable: true,
+              tabs: [for (final name in tabs.keys) Tab(text: name)],
+            ),
           ),
-          body: const TabBarView(children: [
-            PreviewTab(),
-            ValidateTab(),
-            CustomizeTab(),
-            ScheduleTab(),
-            ZonesTab(),
-          ]),
+          body: TabBarView(children: tabs.values.toList()),
         ),
       ),
     );
@@ -328,7 +331,8 @@ class _CustomizeTabState extends State<CustomizeTab> {
   }
 }
 
-/// Authorizes and schedules workouts on the paired Apple Watch.
+/// Authorizes and schedules workouts: on the paired Apple Watch, or as a
+/// Health Connect training plan on Android.
 class ScheduleTab extends StatefulWidget {
   const ScheduleTab({super.key});
 
@@ -361,13 +365,14 @@ class _ScheduleTabState extends State<ScheduleTab> {
   Future<void> _refresh() async {
     try {
       final supported = await WorkoutScheduler.isSupported();
+      if (mounted) setState(() => _supported = supported);
+      if (!supported && isAndroid) return;
       final state = await WorkoutScheduler.authorizationState();
       final scheduled = state == SchedulerAuthorizationState.authorized
           ? await WorkoutScheduler.scheduledWorkouts()
           : <ScheduledWorkout>[];
       if (!mounted) return;
       setState(() {
-        _supported = supported;
         _state = state;
         _scheduled = scheduled;
       });
@@ -397,7 +402,13 @@ class _ScheduleTabState extends State<ScheduleTab> {
                     final tomorrow =
                         DateTime.now().add(const Duration(days: 1));
                     await WorkoutScheduler.schedule(
-                      sampleTempoPaceRun,
+                      // Android has no zone alerts, so leave out the warmup's.
+                      isAndroid
+                          ? sampleTempoPaceRun.copyWith(
+                              warmup: WorkoutStep(
+                                  goal: const WorkoutGoal.time(
+                                      Duration(minutes: 10))))
+                          : sampleTempoPaceRun,
                       DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 7),
                     );
                   })
@@ -415,11 +426,14 @@ class _ScheduleTabState extends State<ScheduleTab> {
             subtitle: Text('${scheduled.date}'
                 '${scheduled.complete ? ' (complete)' : ''}'),
             trailing: Wrap(children: [
-              IconButton(
-                icon: const Icon(Icons.check),
-                onPressed: () =>
-                    _run(() => WorkoutScheduler.markComplete(scheduled)),
-              ),
+              // Health Connect completes a plan itself, when a workout app
+              // records it.
+              if (!isAndroid)
+                IconButton(
+                  icon: const Icon(Icons.check),
+                  onPressed: () =>
+                      _run(() => WorkoutScheduler.markComplete(scheduled)),
+                ),
               IconButton(
                 icon: const Icon(Icons.delete),
                 onPressed: () => _run(() => WorkoutScheduler.remove(scheduled)),

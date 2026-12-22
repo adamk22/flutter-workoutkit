@@ -2,15 +2,17 @@
 
 These files are the contract between the Dart models (`toJson`/`fromJson`)
 and the Swift builders (`ios/flutter_workoutkit/Sources/flutter_workoutkit/WorkoutPlanBuilder.swift`). They are
-read by both test suites:
+read by all three test suites:
 
 - Dart: `test/models/fixtures_test.dart` checks that `toJson()` produces each
   fixture exactly and that `fromJson` round-trips it.
 - Swift: `example/ios/RunnerTests/WorkoutPlanBuilderTests.swift` builds a
   WorkoutKit `WorkoutPlan` from each fixture and compares it with a
   hand-built plan.
+- Kotlin: `android/src/test/.../PlanBuilderTest.kt` builds a Health Connect
+  training plan from each fixture, or checks why it is rejected.
 
-When you add or change a serialized field, update the fixture and both test
+When you add or change a serialized field, update the fixture and all test
 suites in the same change.
 
 ## Workout zones (iOS 27)

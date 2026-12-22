@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'classes/workout_validation_result.dart';
 import 'utils/json.dart';
 
-/// An error reported by the native WorkoutKit side.
+/// An error reported by the native side.
 ///
 /// See [WorkoutkitErrorCode] for the possible [code] values.
 class WorkoutkitException implements Exception {
@@ -43,10 +43,11 @@ abstract final class WorkoutkitErrorCode {
   /// The workout JSON could not be turned into a WorkoutKit plan.
   static const invalidArgument = 'INVALID_ARGUMENT';
 
-  /// The feature needs a newer iOS version (e.g. pool swim goals need 18.0).
+  /// The feature needs a newer OS version (e.g. pool swim goals need iOS 18.0,
+  /// scheduling on Android needs Android 14).
   static const unsupportedOS = 'UNSUPPORTED_OS';
 
-  /// WorkoutKit doesn't support this combination of activity, location,
+  /// WorkoutKit or Health Connect doesn't support this combination of activity, location,
   /// goals or alerts. See [WorkoutkitException.validationIssues]. Use
   /// `WorkoutKit.validate` to check up front.
   static const unsupportedWorkout = 'UNSUPPORTED_WORKOUT';
@@ -67,7 +68,8 @@ abstract final class WorkoutkitErrorCode {
   /// An unexpected native error; see the message.
   static const unknown = 'UNKNOWN';
 
-  /// The call isn't available on this platform (WorkoutKit is iOS only).
+  /// The call isn't available on this platform. On Android, only validation and
+  /// scheduling are.
   static const unsupportedPlatform = 'UNSUPPORTED_PLATFORM';
 
   /// A scheduled workout with the given id and date was not found.
@@ -78,6 +80,7 @@ abstract final class WorkoutkitErrorCode {
 
   /// Requesting HealthKit permissions failed, the app lacks the HealthKit
   /// capability or `NSHealthShareUsageDescription`, or HealthKit refused to
-  /// read data (e.g. workout zones) because access wasn't granted.
+  /// read data (e.g. workout zones) because access wasn't granted. On Android,
+  /// the app lacks the Health Connect permission to save training plans.
   static const healthPermission = 'HEALTH_PERMISSION_ERROR';
 }

@@ -1,0 +1,92 @@
+package dev.adamkramer.flutter_workoutkit
+
+import android.health.connect.datatypes.ExerciseSegmentType
+import android.health.connect.datatypes.ExerciseSessionType
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.time.Duration
+import java.time.ZonedDateTime
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Writes plans to the device's real Health Connect and reads them back. */
+@RunWith(AndroidJUnit4::class)
+class HealthConnectPlanStoreTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val store = HealthConnectPlanStore(instrumentation.targetContext, pageSize = 2)
+    private val start = ZonedDateTime.now().plusYears(1).withNano(0)
+
+    private fun <T> await(call: ((Result<T>) -> Unit) -> Unit): T {
+        val queue = ArrayBlockingQueue<Result<T>>(1)
+        instrumentation.runOnMainSync { call(queue::add) }
+        return checkNotNull(queue.poll(30, TimeUnit.SECONDS)) { "Health Connect didn't answer" }.getOrThrow()
+    }
+
+    private fun save(key: String, spec: PlanSpec) =
+        await<Unit> { store.save(key, spec, start, Duration.ofMinutes(30), it) }
+
+    private fun list() = await(store::list)
+
+    private fun clear() = list().map { it.key }.let { keys ->
+        if (keys.isNotEmpty()) await<Unit> { store.delete(keys, it) }
+    }
+
+    private fun plan(title: String?, vararg steps: StepSpec) =
+        PlanSpec(ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING, title, listOf(BlockSpec(3, steps.toList())))
+
+    private fun step(goal: GoalSpec, target: TargetSpec? = null, name: String? = null, phase: Phase = Phase.ACTIVE) =
+        StepSpec(ExerciseSegmentType.EXERCISE_SEGMENT_TYPE_RUNNING, phase, goal, target, name)
+
+    @Before
+    fun setUp() {
+        assumeTrue("needs Health Connect training plans", store.isSupported)
+        instrumentation.uiAutomation.grantRuntimePermission(
+            instrumentation.targetContext.packageName,
+            HealthConnectPlanStore.PERMISSION,
+        )
+        assertTrue(store.hasPermission)
+        clear()
+    }
+
+    @After
+    fun tearDown() {
+        if (store.isSupported) clear()
+    }
+
+    @Test
+    fun everyGoalTargetAndPhaseSurvivesARoundTrip() {
+        val spec = plan(
+            "Everything",
+            step(GoalSpec.Open, TargetSpec.HeartRate(120, 150), "Named step", Phase.WARMUP),
+            step(GoalSpec.Distance(1609.344), TargetSpec.Speed(3.0, 3.5)),
+            step(GoalSpec.Time(90.0), TargetSpec.Cadence(80.0, 95.0), phase = Phase.RECOVERY),
+            step(GoalSpec.DistanceInTime(100.0, 120.0), TargetSpec.Power(200.0, 250.0)),
+            step(GoalSpec.ActiveEnergy(250.0), phase = Phase.COOLDOWN),
+        )
+        save("a", spec)
+        assertEquals(listOf(StoredPlan("a", spec, complete = false)), list())
+    }
+
+    @Test
+    fun savingUnderTheSameKeyReplacesThePlan() {
+        save("a", plan("Before", step(GoalSpec.Open)))
+        val after = plan("After", step(GoalSpec.Time(60.0)))
+        save("a", after)
+        assertEquals(listOf(after), list().map { it.spec })
+    }
+
+    @Test
+    fun readsEveryPageAndDeletesOnlyTheGivenKeys() {
+        for (key in listOf("a", "b", "c")) save(key, plan(key, step(GoalSpec.Open)))
+        assertEquals(setOf("a", "b", "c"), list().map { it.key }.toSet())
+        await<Unit> { store.delete(listOf("a", "c"), it) }
+        assertEquals(listOf("b"), list().map { it.key })
+    }
+}
