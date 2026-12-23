@@ -42,9 +42,10 @@ jobs:
       fail-fast: false
       matrix:
         # Training plans need Android 14 with SDK extension 13, which the API
-        # 35 image has. API 29 checks that older versions report themselves as
-        # unsupported instead of crashing.
-        api: [29, 35, 36]
+        # 35 image has. API 24 (Flutter's minimum, without java.time) and 29
+        # check that older versions report themselves as unsupported instead of
+        # crashing.
+        api: [24, 29, 35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -79,6 +80,41 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: tool/android_integration_test.sh
+
+  oldest-flutter:
+    name: Oldest supported Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: flutter_workoutkit
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # The lower bound in pubspec.yaml.
+          flutter-version: 3.27.4
+          cache: true
+      - name: Build a new app that uses the plugin
+        run: |
+          flutter create --platforms android consumer
+          cd consumer
+          flutter pub add flutter_workoutkit --path ../flutter_workoutkit
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/widgets.dart';
+          import 'package:flutter_workoutkit/flutter_workoutkit.dart';
+
+          Future<void> main() async {
+            WidgetsFlutterBinding.ensureInitialized();
+            debugPrint('${await WorkoutScheduler.isSupported()}');
+            runApp(const SizedBox());
+          }
+          DART
+          flutter build apk --release
 
   ios:
     name: iOS ${{ matrix.ios }}

@@ -34,6 +34,20 @@ class HealthConnectPlanStoreTest {
 
     private fun list() = await(store::list)
 
+    /** Health Connect notices a permission granted this way a moment later. */
+    private fun waitForPermission() {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (true) {
+            try {
+                list()
+                return
+            } catch (error: WorkoutkitError) {
+                if (error.code != "HEALTH_PERMISSION_ERROR" || System.currentTimeMillis() > deadline) throw error
+                Thread.sleep(100)
+            }
+        }
+    }
+
     private fun clear() = list().map { it.key }.let { keys ->
         if (keys.isNotEmpty()) await<Unit> { store.delete(keys, it) }
     }
@@ -47,11 +61,11 @@ class HealthConnectPlanStoreTest {
     @Before
     fun setUp() {
         assumeTrue("needs Health Connect training plans", store.isSupported)
-        instrumentation.uiAutomation.grantRuntimePermission(
-            instrumentation.targetContext.packageName,
-            HealthConnectPlanStore.PERMISSION,
-        )
+        for (permission in listOf(HealthConnectPlanStore.PERMISSION, WRITE_EXERCISE)) {
+            instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, permission)
+        }
         assertTrue(store.hasPermission)
+        waitForPermission()
         clear()
     }
 
@@ -74,6 +88,18 @@ class HealthConnectPlanStoreTest {
         assertEquals(listOf(StoredPlan("a", spec, complete = false)), list())
     }
 
+    /** What a workout app does when the user finishes a plan. */
+    @Test
+    fun aRecordedWorkoutCompletesThePlan() {
+        save("a", plan("Done", step(GoalSpec.Open)))
+        save("b", plan("Not done", step(GoalSpec.Open)))
+        val app = WorkoutApp(instrumentation.targetContext)
+        val planId = await<String> { app.planId("a", it) }
+        val workoutId = await<String> { app.recordRun(planId, it) }
+        assertEquals(mapOf("a" to true, "b" to false), list().associate { it.key to it.complete })
+        await<Unit> { app.deleteRun(workoutId, it) }
+    }
+
     @Test
     fun savingUnderTheSameKeyReplacesThePlan() {
         save("a", plan("Before", step(GoalSpec.Open)))
@@ -88,5 +114,9 @@ class HealthConnectPlanStoreTest {
         assertEquals(setOf("a", "b", "c"), list().map { it.key }.toSet())
         await<Unit> { store.delete(listOf("a", "c"), it) }
         assertEquals(listOf("b"), list().map { it.key })
+    }
+
+    private companion object {
+        const val WRITE_EXERCISE = "android.permission.health.WRITE_EXERCISE"
     }
 }

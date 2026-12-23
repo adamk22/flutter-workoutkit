@@ -135,9 +135,15 @@ class WorkoutkitPlugin :
 
     private fun authorizationState() = when {
         store.hasPermission -> "authorized"
-        settings.getBoolean(ASKED, false) -> "denied"
+        settings.getLong(ASKED, 0) == installTime() -> "denied"
         else -> "notDetermined"
     }
+
+    /**
+     * Identifies this installation. Android's backup restores the settings on a
+     * new phone, where the user hasn't been asked yet.
+     */
+    private fun installTime() = context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
 
     private fun requestAuthorization(result: MethodChannel.Result) {
         if (store.hasPermission) return result.success("authorized")
@@ -170,7 +176,7 @@ class WorkoutkitPlugin :
     ): Boolean {
         if (requestCode != REQUEST_CODE) return false
         // Empty results mean the dialog was interrupted, not answered.
-        if (grantResults.isNotEmpty()) settings.edit().putBoolean(ASKED, true).apply()
+        if (grantResults.isNotEmpty()) settings.edit().putLong(ASKED, installTime()).apply()
         finishAuthorization()
         return true
     }
@@ -205,6 +211,6 @@ class WorkoutkitPlugin :
 
     private companion object {
         const val REQUEST_CODE = 0x574B // "WK"
-        const val ASKED = "asked"
+        const val ASKED = "askedInInstallation"
     }
 }

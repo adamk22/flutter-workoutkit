@@ -86,7 +86,10 @@ internal class HealthConnectPlanStore(
             .addDataOrigins(DataOrigin.Builder().setPackageName(context.packageName).build())
             .setTimeRangeFilter(
                 // Without an explicit end, plans further ahead are left out.
-                TimeInstantRangeFilter.Builder().setStartTime(Instant.EPOCH).setEndTime(FAR_FUTURE).build(),
+                TimeInstantRangeFilter.Builder()
+                    .setStartTime(Instant.EPOCH)
+                    .setEndTime(Instant.ofEpochSecond(FAR_FUTURE_SECONDS))
+                    .build(),
             )
             .setPageSize(pageSize)
         // A page token already implies the order; setting both is rejected.
@@ -233,7 +236,10 @@ internal class HealthConnectPlanStore(
         private const val TRAINING_PLANS_EXTENSION = 13
         private const val NO_MORE_PAGES = -1L
 
-        /** The year 3000. */
-        private val FAR_FUTURE = Instant.ofEpochSecond(32_503_680_000)
+        /**
+         * The year 3000. Not an `Instant`: that would be created when the app
+         * starts, which crashes Android versions before 8.
+         */
+        private const val FAR_FUTURE_SECONDS = 32_503_680_000L
     }
 }
