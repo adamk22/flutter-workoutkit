@@ -79,6 +79,10 @@ On iOS, WorkoutKit also limits which activities, goals and alerts go together. `
   <img src="screenshots/2.png" width="30%" alt="Preview sheet for a 10K training run">
 </p>
 
+## 🌟 Apps using flutter_workoutkit
+
+> **Built something with flutter_workoutkit? Get it featured here.** [Submit your app](https://github.com/adamk22/flutter-workoutkit/issues/new?title=Showcase%3A%20%3Cyour%20app%3E&body=%2A%2AApp%20name%3A%2A%2A%0A%2A%2AWhat%20it%20does%20%28one%20sentence%29%3A%2A%2A%0A%2A%2ALink%20%28App%20Store%2C%20Google%20Play%20or%20website%29%3A%2A%2A%0A%2A%2AHow%20it%20uses%20flutter_workoutkit%3A%2A%2A%0A%0AOptional%3A%20attach%20an%20icon%20or%20a%20screenshot.%0A) with its name, a link and one sentence about what it does, or open a pull request that adds it to this section.
+
 ## 📥 Installation
 
 ```yaml
