@@ -11,8 +11,12 @@ print_device_log() {
   echo '--- Flutter'
   adb logcat -d -b main -t 5000 | grep -iE ' flutter |FlutterJNI|FlutterLoader|Dart VM' | tail -n 50
   echo '--- Process starts and deaths'
-  adb logcat -d -b events,system -t 20000 |
+  # Android 7 takes only one buffer per -b.
+  adb logcat -d -b events -b system -t 20000 |
     grep -E 'workoutkit|am_(crash|anr|kill|low_memory|wtf)|lowmemorykiller' | tail -n 150
+  echo '--- Installs'
+  adb logcat -d -b main -b system -t 20000 |
+    grep -E 'PackageManager|PackageInstaller|installd|dex2oat|Watchdog' | tail -n 100
 }
 trap 'print_device_log || true' ERR
 
@@ -33,11 +37,13 @@ if [ -n "${CI:-}" ] && [ "$sdk" -lt 30 ]; then
   adb shell input keyevent 82 # Unlocks the screen.
 fi
 
-# Only takes effect on versions with training plans; the tests expect
-# UNSUPPORTED_OS on older ones.
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
-adb shell pm grant com.example.workoutkit_example \
-  android.permission.health.WRITE_PLANNED_EXERCISE || true
+# Older versions have no such permission, and the tests expect UNSUPPORTED_OS
+# there. They skip this install, because installs sometimes hang on Android 7.
+if [ "$sdk" -ge 34 ]; then
+  adb install -r build/app/outputs/flutter-apk/app-debug.apk
+  adb shell pm grant com.example.workoutkit_example \
+    android.permission.health.WRITE_PLANNED_EXERCISE
+fi
 
 # Without a limit, this waits forever when the app doesn't start. Only in CI,
 # since macOS has no `timeout`.
