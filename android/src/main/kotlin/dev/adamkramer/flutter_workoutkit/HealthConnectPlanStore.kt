@@ -27,6 +27,7 @@ import android.os.ext.SdkExtensions
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
+import kotlin.math.roundToLong
 
 /**
  * Stores plans as `PlannedExerciseSessionRecord`s.
@@ -190,7 +191,7 @@ internal class HealthConnectPlanStore(
         )
     }
 
-    private fun duration(seconds: Double) = Duration.ofMillis((seconds * 1000).toLong())
+    private fun duration(seconds: Double) = Duration.ofMillis((seconds * 1000).roundToLong())
 
     // endregion
 

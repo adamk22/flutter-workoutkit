@@ -1,6 +1,9 @@
 import 'package:flutter_workoutkit/flutter_workoutkit.dart';
 
 /// Alerts when the user leaves a power zone as configured in the Workout app.
+///
+/// iOS only: Health Connect can't store zones, so Android rejects them.
+/// Use [PowerRangeAlert] or [toRangeAlert] for both platforms.
 class PowerZoneAlert extends WorkoutAlert {
   /// The power zone, starting at 1.
   final int zone;

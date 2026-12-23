@@ -2,6 +2,9 @@ import 'package:flutter_workoutkit/flutter_workoutkit.dart';
 import 'package:flutter_workoutkit/src/utils/json.dart';
 
 /// Alerts relative to a target cadence, in steps or revolutions per minute.
+///
+/// iOS only: Health Connect can't store threshold alerts, so Android rejects
+/// them. Use [CadenceRangeAlert] for both platforms.
 class CadenceThresholdAlert extends WorkoutAlert {
   /// The threshold of the cadence.
   final double threshold;

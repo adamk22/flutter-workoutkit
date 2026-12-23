@@ -3,6 +3,8 @@ import 'package:flutter_workoutkit/src/utils/json.dart';
 
 /// A multisport (triathlon-style) workout made of swimming, cycling and
 /// running legs.
+///
+/// iOS only: Health Connect can't store it, so Android rejects it.
 class SwimBikeRunWorkout extends Workout {
   /// The display name of the workout (optional).
   final String? displayName;

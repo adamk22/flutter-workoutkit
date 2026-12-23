@@ -19,6 +19,8 @@
 ### Fixed
 
 - The package didn't compile on Flutter 3.27, the oldest version it supports.
+- On platforms other than iOS and Android, `WorkoutScheduler.isSupported` now returns `false`, and other calls throw a `WorkoutkitException` with `UNSUPPORTED_PLATFORM` instead of a `MissingPluginException`.
+- iOS: a number too large for an integer, such as an absurd number of iterations, is now reported as `INVALID_ARGUMENT` instead of crashing the app.
 
 ## [1.1.1]
 

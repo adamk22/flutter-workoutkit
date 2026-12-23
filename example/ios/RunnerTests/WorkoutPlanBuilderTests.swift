@@ -247,5 +247,7 @@ final class WorkoutPlanBuilderTests: XCTestCase {
         XCTAssertThrowsError(try reader.double("c"))
         XCTAssertNil(try reader.optionalDouble("d"))
         XCTAssertThrowsError(try reader.int("b"))
+        XCTAssertEqual(try reader.int("a"), 5)
+        XCTAssertThrowsError(try JSONReader(["huge": 1e30]).int("huge"))
     }
 }

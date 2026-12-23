@@ -59,19 +59,11 @@ struct JSONReader {
     }
 
     func int(_ key: String) throws -> Int {
-        let number = try double(key)
-        guard number.rounded() == number else {
+        // `Int(exactly:)` is nil for numbers Int can't hold, where `Int(_:)` crashes.
+        guard let number = Int(exactly: try double(key)) else {
             throw WorkoutkitError.invalidArgument(path: keyPath(key), expected: "integer")
         }
-        return Int(number)
-    }
-
-    func optionalBool(_ key: String) throws -> Bool? {
-        guard let raw = value(key) else { return nil }
-        guard let bool = raw as? Bool else {
-            throw WorkoutkitError.invalidArgument(path: keyPath(key), expected: "bool")
-        }
-        return bool
+        return number
     }
 
     func optionalObject(_ key: String) throws -> JSONReader? {

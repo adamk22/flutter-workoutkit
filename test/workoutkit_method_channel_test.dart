@@ -36,6 +36,17 @@ void main() {
         .setMockMethodCallHandler(channel, null);
   });
 
+  test('platforms without a native side', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+    expect(await platform.schedulerIsSupported(), isFalse);
+    expect(await platform.zonesIsSupported(), isFalse);
+    await expectLater(
+        platform.validateWorkout(workout),
+        throwsA(isA<WorkoutkitException>().having(
+            (e) => e.code, 'code', WorkoutkitErrorCode.unsupportedPlatform)));
+  });
+
   test('getPlatformVersion', () async {
     respond = (_) => '42';
     expect(await platform.getPlatformVersion(), '42');

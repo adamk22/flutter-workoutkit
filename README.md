@@ -7,7 +7,7 @@
 [![pub points](https://img.shields.io/pub/points/flutter_workoutkit?color=2E8B57&label=pub%20points)](https://pub.dev/packages/flutter_workoutkit/score)
 [![pub package](https://img.shields.io/pub/v/flutter_workoutkit.svg)](https://pub.dev/packages/flutter_workoutkit)
 [![platform](https://img.shields.io/badge/platform-ios%20%7C%20android%20(beta)-blue.svg)](https://pub.dev/packages/flutter_workoutkit)
-[![License: MIT](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](https://opensource.org/licenses/Apache-2.0)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](https://opensource.org/licenses/Apache-2.0)
 
 A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentation/workoutkit). Use it to build custom workouts in Dart, then preview, validate, export and schedule them for the Workout app on Apple Watch.
 
@@ -495,7 +495,7 @@ No, this plugin only plans workouts. Read results from HealthKit or Health Conne
 Its screen leaves out the seconds. The plan holds the full 90 seconds.
 
 **How well is Android tested?**
-Automatically on Android 15 and 16 emulators, and by hand on Android 17. Not yet on a physical phone or on Android 14, which is one reason it's experimental. Please [report](https://github.com/adamk22/flutter-workoutkit/issues) what you find.
+Automatically on Android 15 and 16 emulators, and by hand on Android 17. Not yet on a physical phone or on Android 14, which is one reason it's in beta. Please [report](https://github.com/adamk22/flutter-workoutkit/issues) what you find.
 
 ## 🔁 Migrating from 0.0.x to 1.0.0
 

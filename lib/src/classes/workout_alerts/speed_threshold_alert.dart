@@ -3,6 +3,9 @@ import 'package:flutter_workoutkit/src/utils/json.dart';
 
 /// Alerts relative to a target speed. For running, prefer
 /// [PaceThresholdAlert].
+///
+/// iOS only: Health Connect can't store threshold alerts, so Android rejects
+/// them. Use [SpeedRangeAlert] for both platforms.
 class SpeedThresholdAlert extends WorkoutAlert {
   /// The threshold of the speed.
   final double threshold;

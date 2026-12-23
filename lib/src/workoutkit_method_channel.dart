@@ -19,6 +19,20 @@ class MethodChannelWorkoutkit extends WorkoutkitPlatform {
       return await methodChannel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (e) {
       throw WorkoutkitException.fromPlatformException(e);
+    } on MissingPluginException {
+      throw WorkoutkitException(
+        WorkoutkitErrorCode.unsupportedPlatform,
+        '$method is not available on this platform',
+      );
+    }
+  }
+
+  /// Like [_invoke], but `false` where the plugin has no native side.
+  Future<bool> _invokeSupported(String method) async {
+    try {
+      return await methodChannel.invokeMethod<bool>(method) ?? false;
+    } on MissingPluginException {
+      return false;
     }
   }
 
@@ -48,20 +62,12 @@ class MethodChannelWorkoutkit extends WorkoutkitPlatform {
       Workout.fromJson(asJsonMap(await _invoke<Map>('importPlan', data)));
 
   @override
-  Future<void> presentPreview(Workout workout) async {
-    try {
-      await _invoke<void>('presentPreview', workout.toJson());
-    } on MissingPluginException {
-      throw const WorkoutkitException(
-        WorkoutkitErrorCode.unsupportedPlatform,
-        'presentPreview is only available on iOS',
-      );
-    }
-  }
+  Future<void> presentPreview(Workout workout) =>
+      _invoke<void>('presentPreview', workout.toJson());
 
   @override
-  Future<bool> schedulerIsSupported() async =>
-      await _invoke<bool>('scheduler.isSupported') ?? false;
+  Future<bool> schedulerIsSupported() =>
+      _invokeSupported('scheduler.isSupported');
 
   @override
   Future<SchedulerAuthorizationState> schedulerAuthorizationState() async =>
@@ -111,13 +117,7 @@ class MethodChannelWorkoutkit extends WorkoutkitPlatform {
   Future<void> schedulerRemoveAll() => _invoke<void>('scheduler.removeAll');
 
   @override
-  Future<bool> zonesIsSupported() async {
-    try {
-      return await _invoke<bool>('zones.isSupported') ?? false;
-    } on MissingPluginException {
-      return false;
-    }
-  }
+  Future<bool> zonesIsSupported() => _invokeSupported('zones.isSupported');
 
   @override
   Future<void> zonesRequestAuthorization(Set<WorkoutZoneType> types) =>
