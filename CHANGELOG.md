@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1]
+
+### Changed
+
+- README: a section for apps that use flutter_workoutkit, with a link to submit yours.
+
 ## [1.2.0]
 
 ### Added
