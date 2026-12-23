@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="t d">
   <title id="t">How flutter_workoutkit works</title>
-  <desc id="d">Define a workout in Dart, validate it with WorkoutKit, then preview it, schedule it to the Apple Watch, or export it as data.</desc>
+  <desc id="d">Define a workout in Dart, validate it with WorkoutKit, then preview it, schedule it to the Apple Watch, save it to Health Connect on Android (beta), or export it as data.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0D0B14"/>
@@ -10,13 +10,13 @@
       <path d="M0 0L10 5L0 10z" fill="#8C7BB8"/>
     </marker>
   </defs>
-  <rect width="1280" height="460" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="540" rx="24" fill="url(#bg)"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif">
     <text x="56" y="62" fill="#B89BFF" font-size="16" font-weight="600" letter-spacing="2.5">HOW IT WORKS</text>
 
     <!-- 1 Define -->
-    <g transform="translate(48 120)">
+    <g transform="translate(48 150)">
       <rect width="276" height="240" rx="18" fill="#1B1729" stroke="#FFFFFF" stroke-opacity="0.12"/>
       <circle cx="34" cy="36" r="16" fill="#9F6BFF"/>
       <text x="34" y="42" fill="#FFFFFF" font-size="16" font-weight="700" text-anchor="middle">1</text>
@@ -31,7 +31,7 @@
     </g>
 
     <!-- 2 Validate -->
-    <g transform="translate(376 150)">
+    <g transform="translate(376 180)">
       <rect width="250" height="180" rx="18" fill="#1B1729" stroke="#FFFFFF" stroke-opacity="0.12"/>
       <circle cx="34" cy="36" r="16" fill="#9F6BFF"/>
       <text x="34" y="42" fill="#FFFFFF" font-size="16" font-weight="700" text-anchor="middle">2</text>
@@ -53,19 +53,19 @@
       <text x="24" y="40" fill="#FFFFFF" font-size="20" font-weight="700">Preview</text>
       <text x="24" y="70" fill="#6BE6F7" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">presentPreview · WorkoutPreviewButton</text>
     </g>
-    <g transform="translate(692 180)">
+    <g transform="translate(692 220)">
       <rect width="332" height="100" rx="18" fill="#1B1729" stroke="#A6FF4D" stroke-opacity="0.5"/>
       <text x="24" y="40" fill="#FFFFFF" font-size="20" font-weight="700">Schedule</text>
       <text x="24" y="70" fill="#C4FF85" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">WorkoutScheduler.schedule</text>
     </g>
-    <g transform="translate(692 304)">
+    <g transform="translate(692 384)">
       <rect width="332" height="100" rx="18" fill="#1B1729" stroke="#FFCB6B" stroke-opacity="0.5"/>
       <text x="24" y="40" fill="#FFFFFF" font-size="20" font-weight="700">Export / import</text>
       <text x="24" y="70" fill="#FFDB94" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">exportWorkout · importWorkout</text>
     </g>
 
     <!-- watch target -->
-    <g transform="translate(1088 128)">
+    <g transform="translate(1088 84)">
       <rect x="28" y="-22" width="80" height="44" rx="12" fill="#2A2440"/>
       <rect x="28" y="130" width="80" height="44" rx="12" fill="#2A2440"/>
       <rect x="128" y="44" width="10" height="30" rx="4" fill="#45454F"/>
@@ -74,23 +74,32 @@
       <text x="68" y="66" fill="#FFFFFF" font-size="15" font-weight="700" text-anchor="middle">Workout</text>
       <text x="68" y="86" fill="#A6FF4D" font-size="13" font-weight="600" text-anchor="middle">app</text>
       <circle cx="68" cy="112" r="6" fill="#9F6BFF"/>
-      <text x="68" y="200" fill="#C9C4D6" font-size="15" font-weight="600" text-anchor="middle">Apple Watch</text>
+      <text x="68" y="198" fill="#C9C4D6" font-size="15" font-weight="600" text-anchor="middle">Apple Watch</text>
     </g>
-    <g transform="translate(1088 352)">
+    <g transform="translate(1088 405)">
       <rect width="136" height="58" rx="14" fill="none" stroke="#FFCB6B" stroke-opacity="0.6" stroke-dasharray="5 5"/>
       <text x="68" y="26" fill="#FFDB94" font-size="14" font-weight="600" text-anchor="middle">Binary data</text>
       <text x="68" y="44" fill="#A9A3BA" font-size="12" text-anchor="middle">store or share</text>
     </g>
 
+    <!-- Android target -->
+    <g transform="translate(1072 306)">
+      <rect width="168" height="66" rx="14" fill="#1B1729" stroke="#33D6EE" stroke-opacity="0.5"/>
+      <text x="16" y="28" fill="#FFFFFF" font-size="15" font-weight="700">Android</text>
+      <text x="16" y="49" fill="#C9C4D6" font-size="13">Health Connect plan</text>
+      <g transform="translate(102 11) scale(0.9)"><rect width="58" height="24" rx="12" fill="#9F6BFF"/><text x="29.5" y="17" fill="#FFFFFF" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle">BETA</text></g>
+    </g>
+
     <!-- arrows -->
     <g fill="none" stroke="#8C7BB8" stroke-width="2.5" marker-end="url(#arrow)">
-      <path d="M328 240H370"/>
-      <path d="M630 220C664 220 656 106 686 106"/>
-      <path d="M630 240H686"/>
-      <path d="M630 260C664 260 656 354 686 354"/>
-      <path d="M1028 106C1058 106 1056 170 1082 180"/>
-      <path d="M1028 230H1082"/>
-      <path d="M1028 380H1082"/>
+      <path d="M328 270H370"/>
+      <path d="M630 250C664 250 656 106 686 106"/>
+      <path d="M630 270H686"/>
+      <path d="M630 290C664 290 656 434 686 434"/>
+      <path d="M1028 106C1058 106 1056 140 1082 146"/>
+      <path d="M1028 255C1058 255 1056 190 1082 182"/>
+      <path d="M1028 285C1052 285 1044 339 1066 339"/>
+      <path d="M1028 434H1082"/>
     </g>
   </g>
 </svg>

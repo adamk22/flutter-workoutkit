@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="t d">
   <title id="t">flutter_workoutkit</title>
-  <desc id="d">Build Apple Watch workouts in Dart, then preview, validate, export and schedule them with Apple's WorkoutKit.</desc>
+  <desc id="d">Build workouts in Dart. Schedule them to the Workout app on Apple Watch or, in beta, save them as Health Connect training plans on Android.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0D0B14"/>
@@ -30,27 +30,34 @@
 
   <rect width="1280" height="440" rx="24" fill="url(#bg)"/>
   <rect width="1280" height="440" rx="24" fill="url(#grid)"/>
-  <circle cx="1000" cy="220" r="260" fill="url(#glow)"/>
+  <circle cx="960" cy="220" r="300" fill="url(#glow)"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif">
-    <text x="72" y="118" fill="#B89BFF" font-size="18" font-weight="600" letter-spacing="3">FLUTTER PLUGIN · WORKOUTKIT</text>
+    <text x="72" y="118" fill="#B89BFF" font-size="18" font-weight="600" letter-spacing="3">WORKOUTKIT · HEALTH CONNECT</text>
     <text x="70" y="186" fill="url(#title)" font-size="64" font-weight="800" letter-spacing="-1.5">flutter_workoutkit</text>
-    <text x="72" y="236" fill="#C9C4D6" font-size="24">Build Apple Watch workouts in Dart.</text>
-    <text x="72" y="268" fill="#C9C4D6" font-size="24">Preview, validate, export and schedule them.</text>
+    <text x="72" y="236" fill="#C9C4D6" font-size="24">Build workouts once, in Dart.</text>
+    <text x="72" y="268" fill="#C9C4D6" font-size="24">For Apple Watch, and now Android.</text>
 
     <g font-size="16" font-weight="600">
-      <rect x="72" y="310" width="108" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
-      <text x="126" y="333" fill="#EDE7FF" text-anchor="middle">iOS 17+</text>
-      <rect x="192" y="310" width="148" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
-      <text x="266" y="333" fill="#EDE7FF" text-anchor="middle">Apple Watch</text>
-      <rect x="352" y="310" width="96" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
-      <text x="400" y="333" fill="#EDE7FF" text-anchor="middle">SPM</text>
-      <rect x="460" y="310" width="132" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
-      <text x="526" y="333" fill="#EDE7FF" text-anchor="middle">Apache 2.0</text>
+      <rect x="72" y="302" width="100" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="122" y="325" fill="#EDE7FF" text-anchor="middle">iOS 17+</text>
+      <rect x="182" y="302" width="136" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="250" y="325" fill="#EDE7FF" text-anchor="middle">Apple Watch</text>
+      <rect x="328" y="302" width="196" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="346" y="325" fill="#EDE7FF">Android 14+</text>
+      <g transform="translate(458 308) scale(1)"><rect width="58" height="24" rx="12" fill="#9F6BFF"/><text x="29.5" y="17" fill="#FFFFFF" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle">BETA</text></g>
+      <rect x="534" y="302" width="122" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <text x="595" y="325" fill="#EDE7FF" text-anchor="middle">Apache 2.0</text>
+    </g>
+
+    <!-- dart snippet -->
+    <g transform="translate(72 356)">
+      <rect width="368" height="42" rx="12" fill="#1E1A2E" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="16" y="26" fill="#EDE7FF" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13"><tspan fill="#C792EA">await</tspan> <tspan fill="#82AAFF">WorkoutScheduler</tspan>.<tspan fill="#FFCB6B">schedule</tspan>(<tspan fill="#C3E88D">run</tspan>, <tspan fill="#C3E88D">date</tspan>);</text>
     </g>
 
     <!-- Watch -->
-    <g transform="translate(870 40)">
+    <g transform="translate(700 62) scale(0.86)">
       <rect x="38" y="-10" width="184" height="90" rx="22" fill="url(#band)"/>
       <rect x="38" y="290" width="184" height="90" rx="22" fill="url(#band)"/>
       <rect x="252" y="112" width="16" height="52" rx="7" fill="#45454F"/>
@@ -86,15 +93,41 @@
       <text x="130" y="302" fill="#9F6BFF" font-size="13" font-weight="600" text-anchor="middle">♥ 136–156 BPM</text>
     </g>
 
-    <!-- dart snippet floating card -->
-    <g transform="translate(660 300)">
-      <rect width="196" height="92" rx="14" fill="#1E1A2E" stroke="#FFFFFF" stroke-opacity="0.12"/>
-      <g font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">
-        <text x="16" y="30" fill="#C792EA">await <tspan fill="#82AAFF">WorkoutKit</tspan></text>
-        <text x="28" y="52" fill="#EDE7FF">.<tspan fill="#FFCB6B">presentPreview</tspan>(</text>
-        <text x="40" y="74" fill="#C3E88D">tempoRun<tspan fill="#EDE7FF">);</tspan></text>
+    <!-- Android phone -->
+    <g transform="translate(990 38)">
+      <rect x="208" y="92" width="6" height="52" rx="3" fill="#45454F"/>
+      <rect width="210" height="364" rx="34" fill="url(#case)"/>
+      <rect x="8" y="8" width="194" height="348" rx="27" fill="#000000"/>
+      <circle cx="105" cy="26" r="5" fill="#2F2F38"/>
+
+      <text x="22" y="62" fill="#A6FF4D" font-size="13" font-weight="600">Health Connect</text>
+      <text x="22" y="94" fill="#FFFFFF" font-size="19" font-weight="700">10K Training Run</text>
+      <text x="22" y="118" fill="#C9C4D6" font-size="13">Training plan · 7:00</text>
+      <g font-size="13" font-weight="600">
+        <rect x="22" y="150" width="166" height="28" rx="9" fill="#2B2A12"/>
+        <rect x="22" y="150" width="5" height="28" rx="2" fill="#E8D53A"/>
+        <text x="36" y="169" fill="#F2E46A">Warmup</text>
+        <text x="178" y="169" fill="#BDB79A" text-anchor="end">10:00</text>
+        <rect x="22" y="184" width="166" height="28" rx="9" fill="#0F2E34"/>
+        <rect x="22" y="184" width="5" height="28" rx="2" fill="#33D6EE"/>
+        <text x="36" y="203" fill="#6BE6F7">Work</text>
+        <text x="178" y="203" fill="#9BC2C8" text-anchor="end">5 km</text>
+        <rect x="22" y="218" width="166" height="28" rx="9" fill="#2B2A12"/>
+        <rect x="22" y="218" width="5" height="28" rx="2" fill="#E8D53A"/>
+        <text x="36" y="237" fill="#F2E46A">Recovery</text>
+        <text x="178" y="237" fill="#BDB79A" text-anchor="end">5:00</text>
+        <rect x="22" y="252" width="166" height="28" rx="9" fill="#0F2E34"/>
+        <rect x="22" y="252" width="5" height="28" rx="2" fill="#33D6EE"/>
+        <text x="36" y="271" fill="#6BE6F7">Work</text>
+        <text x="178" y="271" fill="#9BC2C8" text-anchor="end">5 km</text>
       </g>
+      <g transform="translate(22 300)">
+        <circle cx="9" cy="9" r="9" fill="#2FBF71"/>
+        <path d="M4.5 9l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="26" y="14" fill="#C9C4D6" font-size="13" font-weight="600">Plan saved</text>
+      </g>
+      <rect x="70" y="340" width="70" height="4" rx="2" fill="#45454F"/>
+      <g transform="translate(166 -12) scale(1.15)"><rect width="58" height="24" rx="12" fill="#9F6BFF"/><text x="29.5" y="17" fill="#FFFFFF" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle">BETA</text></g>
     </g>
-    <path d="M856 330 C 880 330, 880 300, 872 290" fill="none" stroke="#9F6BFF" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
   </g>
 </svg>

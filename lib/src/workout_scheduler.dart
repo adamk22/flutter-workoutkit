@@ -2,7 +2,7 @@ import 'classes/index.dart';
 import 'workoutkit_platform_interface.dart';
 
 /// Schedules workouts in the Workout app on the user's paired Apple Watch, or
-/// (experimental) as training plans in Health Connect on Android.
+/// (beta) as training plans in Health Connect on Android.
 ///
 /// Call [requestAuthorization] first. On iOS, scheduling needs a paired Apple
 /// Watch running watchOS 10+. On Android it needs Android 14+, and a scheduled

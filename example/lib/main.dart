@@ -31,7 +31,7 @@ final Map<String, Workout> samples = {
   '[SwimBikeRun] Triathlon Training': sampleSwimBikeRunWorkout,
 };
 
-/// Android support is experimental: it can validate and schedule workouts,
+/// Android support is in beta: it can validate and schedule workouts,
 /// but has no preview, export or zones.
 bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
 

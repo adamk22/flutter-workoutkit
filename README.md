@@ -1,17 +1,17 @@
 # flutter_workoutkit
 
 <p align="center">
-  <img src="doc/images/hero.svg" width="100%" alt="flutter_workoutkit: build Apple Watch workouts in Dart, then preview, validate, export and schedule them.">
+  <img src="doc/images/hero.svg" width="100%" alt="flutter_workoutkit: build workouts once in Dart, for the Workout app on Apple Watch and, in beta, for Health Connect on Android.">
 </p>
 
 [![pub points](https://img.shields.io/pub/points/flutter_workoutkit?color=2E8B57&label=pub%20points)](https://pub.dev/packages/flutter_workoutkit/score)
 [![pub package](https://img.shields.io/pub/v/flutter_workoutkit.svg)](https://pub.dev/packages/flutter_workoutkit)
-[![platform](https://img.shields.io/badge/platform-ios%20%7C%20android%20(experimental)-blue.svg)](https://pub.dev/packages/flutter_workoutkit)
+[![platform](https://img.shields.io/badge/platform-ios%20%7C%20android%20(beta)-blue.svg)](https://pub.dev/packages/flutter_workoutkit)
 [![License: MIT](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](https://opensource.org/licenses/Apache-2.0)
 
 A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentation/workoutkit). Use it to build custom workouts in Dart, then preview, validate, export and schedule them for the Workout app on Apple Watch.
 
-> **Requirements:** iOS 17.0+ and an Apple Watch paired with the iPhone to actually run workouts. Pool swim goals and step names need iOS 18.0+. [Workout zones](#-workout-zones-ios-27-only) need iOS 27+ and HealthKit. [Android support](#-android-experimental) is experimental: it saves workouts as Health Connect training plans on Android 14+.
+> **Requirements:** iOS 17.0+ and an Apple Watch paired with the iPhone to actually run workouts. Pool swim goals and step names need iOS 18.0+. [Workout zones](#-workout-zones-ios-27-only) need iOS 27+ and HealthKit. [Android support](#-android-beta) is in beta: it saves workouts as Health Connect training plans on Android 14+.
 
 > **Sponsored by [Beepo.dev](https://beepo.dev)** · Beepo delivers cards to your phone and brings back your taps and replies, so your apps and agents can ask a person and get an answer. [Try Beepo →](https://beepo.dev)
 
@@ -29,13 +29,13 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 - **Validate** a workout against WorkoutKit's own rules before showing it, with structured issues (code and path) you can localize.
 - **Value semantics:** all models support `==`, `hashCode` and `copyWith`.
 - **Export and import** workouts in WorkoutKit's binary format.
-- **Android (experimental):** save workouts as Health Connect training plans with the same Dart code. See [what works where](#-what-works-where).
+- **Android (beta):** save workouts as Health Connect training plans with the same Dart code. See [what works where](#-what-works-where).
 - **Workout zones (iOS 27+ only):** read the person's own heart rate and cycling power zones from HealthKit, and turn a zone alert into exact bpm or watts.
 
 ## 🧭 How it works
 
 <p align="center">
-  <img src="doc/images/flow.svg" width="100%" alt="Define a workout in Dart, validate it, then preview it, schedule it to the Apple Watch, or export it as data.">
+  <img src="doc/images/flow.svg" width="100%" alt="Define a workout in Dart, validate it, then preview it, schedule it to the Apple Watch or (beta) to Health Connect on Android, or export it as data.">
 </p>
 
 ## 📱 What works where
@@ -44,7 +44,7 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
   <img src="doc/images/platforms.svg" width="100%" alt="The same Dart call schedules a workout in the Workout app on Apple Watch, which guides the user, or saves it as a Health Connect training plan on Android, where nothing guides the user.">
 </p>
 
-| | iOS 17+ | Android 14+ (experimental) |
+| | iOS 17+ | Android 14+ (beta) |
 |---|---|---|
 | **After scheduling** | | |
 | Guided workout on the watch | ✅ Workout app on Apple Watch | ❌ The plan is only stored in Health Connect |
@@ -256,7 +256,7 @@ final max = await WorkoutScheduler.maxAllowedScheduledWorkoutCount();
 
 Dates are local time with minute precision. Each scheduled workout has a plan `id` (a UUID). You can set your own `id` on any workout, or let WorkoutKit generate one.
 
-## 🤖 Android (experimental)
+## 🤖 Android (beta)
 
 On Android 14+, `WorkoutScheduler` saves workouts as [training plans in Health Connect](https://developer.android.com/health-and-fitness/health-connect/features/training-plans), with the same Dart code as on iOS.
 
@@ -530,7 +530,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Running `just check` runs the analyzer, 
 - ✅ Swift Package Manager support (CocoaPods still works)
 - ✅ Workout zones from HealthKit (iOS 27+)
 - ❌ macOS support (WorkoutKit's scheduler and preview exist on macOS 15)
-- ✅ Experimental Android support (Health Connect training plans)
+- ✅ Beta Android support (Health Connect training plans)
 - ❌ Guided workouts on Android
 
 ## 📝 License
