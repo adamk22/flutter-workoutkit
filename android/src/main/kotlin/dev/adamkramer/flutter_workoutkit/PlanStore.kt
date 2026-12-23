@@ -22,3 +22,15 @@ internal interface PlanStore {
 
     fun delete(keys: List<String>, done: (Result<Unit>) -> Unit)
 }
+
+/**
+ * Runs [call], and passes on what it throws. Inside a callback, an uncaught
+ * exception would crash the app instead of reaching Dart.
+ */
+internal inline fun <T> reportingErrors(done: (Result<T>) -> Unit, call: () -> Unit) {
+    try {
+        call()
+    } catch (error: Exception) {
+        done(Result.failure(error))
+    }
+}

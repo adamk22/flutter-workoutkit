@@ -15,6 +15,7 @@ void main() {
 /// Samples shown in the example app.
 final Map<String, Workout> samples = {
   '[Custom] 5K Training Run': sampleWorkout,
+  '[Custom] 4 x 400 m (iOS and Android)': sampleRangeIntervals,
   '[Custom] Tempo Run (pace alerts)': sampleTempoPaceRun,
   '[Custom] Pool Intervals (iOS 18)': samplePoolSwimIntervals,
   '[Custom] Speed Cycling': sampleSpeedCyclingWorkout,
@@ -30,7 +31,7 @@ final Map<String, Workout> samples = {
   '[SwimBikeRun] Triathlon Training': sampleSwimBikeRunWorkout,
 };
 
-/// Android support is experimental: it can validate and schedule workouts,
+/// Android support is in beta: it can validate and schedule workouts,
 /// but has no preview, export or zones.
 bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
@@ -156,9 +157,15 @@ class _ValidateTabState extends State<ValidateTab> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
+        // Android rejects the samples with zones, so show what works first.
+        final all = snapshot.data!.entries;
+        final results = [
+          ...all.where((entry) => entry.value.isValid),
+          ...all.where((entry) => !entry.value.isValid),
+        ];
         return ListView(
           children: [
-            for (final entry in snapshot.data!.entries)
+            for (final entry in results)
               ListTile(
                 leading: Icon(
                   entry.value.isValid ? Icons.check_circle : Icons.error,

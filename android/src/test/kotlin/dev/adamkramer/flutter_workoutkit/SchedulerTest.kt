@@ -15,6 +15,7 @@ private class FakeStore : PlanStore {
 
     val plans = linkedMapOf<String, Saved>()
     var failure: Throwable? = null
+    var deleteError: Exception? = null
 
     override val isSupported = true
     override val hasPermission = true
@@ -29,8 +30,10 @@ private class FakeStore : PlanStore {
     override fun list(done: (Result<List<StoredPlan>>) -> Unit) =
         done(result { plans.map { StoredPlan(it.key, it.value.spec, complete = false) } })
 
-    override fun delete(keys: List<String>, done: (Result<Unit>) -> Unit) =
+    override fun delete(keys: List<String>, done: (Result<Unit>) -> Unit) {
+        deleteError?.let { throw it }
         done(result { plans.keys.removeAll(keys.toSet()) }.map { })
+    }
 }
 
 private class FakeCache : WorkoutCache {
@@ -64,6 +67,16 @@ class SchedulerTest {
         await { scheduler.schedule(mapOf("workout" to workout, "date" to date), it) }
 
     private fun list() = await(scheduler::list)
+
+    @Test
+    fun reportsAnErrorThrownWhileRemoving() {
+        await { scheduler.schedule(mapOf("workout" to pacer, "date" to date(1)), it) }
+        store.deleteError = SecurityException("refused")
+        assertThrows(SecurityException::class.java) { await(scheduler::removeAll) }
+        assertThrows(SecurityException::class.java) {
+            await { scheduler.remove(mapOf("id" to ID, "date" to date(1)), it) }
+        }
+    }
 
     @Test
     fun returnsWhatWasScheduled() {

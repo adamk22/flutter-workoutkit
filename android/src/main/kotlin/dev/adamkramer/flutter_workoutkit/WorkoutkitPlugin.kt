@@ -12,7 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
 
 /**
- * Experimental Android support: schedules workouts as Health Connect training
+ * Beta Android support: schedules workouts as Health Connect training
  * plans. Everything WorkoutKit-specific answers with `UNSUPPORTED_PLATFORM`.
  */
 class WorkoutkitPlugin :

@@ -27,6 +27,7 @@ import android.os.ext.SdkExtensions
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
+import kotlin.math.roundToLong
 
 /**
  * Stores plans as `PlannedExerciseSessionRecord`s.
@@ -61,8 +62,7 @@ internal class HealthConnectPlanStore(
     ) {
         val metadata = Metadata.Builder()
             .setClientRecordId(key)
-            // A higher version replaces the plan already stored under this key.
-            .setClientRecordVersion(System.currentTimeMillis())
+            .setClientRecordVersion(nextVersion())
             .build()
         val end = start.plus(duration)
         val record = PlannedExerciseSessionRecord
@@ -77,6 +77,17 @@ internal class HealthConnectPlanStore(
             context.mainExecutor,
             receiver<InsertRecordsResponse> { result -> done(result.map { }) },
         )
+    }
+
+    /**
+     * Health Connect only replaces a plan by one with a higher version, so keep
+     * counting up when the phone's clock is set back.
+     */
+    private fun nextVersion(): Long {
+        val settings = context.getSharedPreferences("flutter_workoutkit", Context.MODE_PRIVATE)
+        val version = maxOf(System.currentTimeMillis(), settings.getLong(LAST_VERSION, 0) + 1)
+        settings.edit().putLong(LAST_VERSION, version).apply()
+        return version
     }
 
     override fun list(done: (Result<List<StoredPlan>>) -> Unit) = readPage(null, emptyList(), done)
@@ -98,11 +109,15 @@ internal class HealthConnectPlanStore(
             request.build(),
             context.mainExecutor,
             receiver<ReadRecordsResponse<PlannedExerciseSessionRecord>> { result ->
-                result.fold(
-                    onSuccess = { response ->
-                        val plans = previous + response.records.mapNotNull(::fromHealthConnect)
-                        val next = response.nextPageToken
-                        if (next == NO_MORE_PAGES) done(Result.success(plans)) else readPage(next, plans, done)
+                result.mapCatching { response ->
+                    previous + response.records.mapNotNull(::fromHealthConnect) to response.nextPageToken
+                }.fold(
+                    onSuccess = { (plans, next) ->
+                        if (next == NO_MORE_PAGES) {
+                            done(Result.success(plans))
+                        } else {
+                            reportingErrors(done) { readPage(next, plans, done) }
+                        }
                     },
                     onFailure = { done(Result.failure(it)) },
                 )
@@ -176,7 +191,7 @@ internal class HealthConnectPlanStore(
         )
     }
 
-    private fun duration(seconds: Double) = Duration.ofMillis((seconds * 1000).toLong())
+    private fun duration(seconds: Double) = Duration.ofMillis((seconds * 1000).roundToLong())
 
     // endregion
 
@@ -234,6 +249,7 @@ internal class HealthConnectPlanStore(
         const val PERMISSION = "android.permission.health.WRITE_PLANNED_EXERCISE"
 
         private const val TRAINING_PLANS_EXTENSION = 13
+        private const val LAST_VERSION = "lastPlanVersion"
         private const val NO_MORE_PAGES = -1L
 
         /**

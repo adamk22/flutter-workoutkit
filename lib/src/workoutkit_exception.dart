@@ -47,8 +47,8 @@ abstract final class WorkoutkitErrorCode {
   /// scheduling on Android needs Android 14).
   static const unsupportedOS = 'UNSUPPORTED_OS';
 
-  /// WorkoutKit or Health Connect doesn't support this combination of activity, location,
-  /// goals or alerts. See [WorkoutkitException.validationIssues]. Use
+  /// WorkoutKit or Health Connect doesn't support this combination of activity,
+  /// location, goals or alerts. See [WorkoutkitException.validationIssues]. Use
   /// `WorkoutKit.validate` to check up front.
   static const unsupportedWorkout = 'UNSUPPORTED_WORKOUT';
 

@@ -2,6 +2,9 @@ import 'package:flutter_workoutkit/flutter_workoutkit.dart';
 
 /// Alerts when the user leaves a heart rate zone (1–5) as configured in the
 /// Workout app.
+///
+/// iOS only: Health Connect can't store zones, so Android rejects them.
+/// Use [HeartRateRangeAlert] or [toRangeAlert] for both platforms.
 class HeartRateZoneAlert extends WorkoutAlert {
   /// The heart rate zone, 1 through 5.
   final int zone;
@@ -30,7 +33,8 @@ class HeartRateZoneAlert extends WorkoutAlert {
       zones.type == WorkoutZoneType.heartRate ? zones.zoneNumber(zone) : null;
 
   /// A [HeartRateRangeAlert] with the bpm range of this alert's zone in
-  /// [zones], e.g. to show or store exact numbers.
+  /// [zones], e.g. to show or store exact numbers, or to schedule it on
+  /// Android with a [WorkoutZoneConfiguration] of your own.
   ///
   /// Returns `null` when [resolve] does, or when the zone is open-ended (the
   /// first zone has no lower bound, the last no upper bound).

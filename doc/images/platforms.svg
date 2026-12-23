@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" role="img" aria-labelledby="t d">
+  <title id="t">One Dart API on iOS and Android</title>
+  <desc id="d">The same WorkoutScheduler.schedule call sends a workout to the Workout app on Apple Watch, which guides the user, or saves it as a Health Connect training plan on Android (beta), where nothing guides the user.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D0B14"/>
+      <stop offset="1" stop-color="#1D1436"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8C7BB8"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="500" rx="24" fill="url(#bg)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="56" y="62" fill="#B89BFF" font-size="16" font-weight="600" letter-spacing="2.5">ONE DART API, TWO PLATFORMS</text>
+
+    <g transform="translate(48 165)">
+      <rect width="276" height="190" rx="18" fill="#1B1729" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="24" y="43" fill="#FFFFFF" font-size="21" font-weight="700">Your workout</text>
+      <text x="24" y="84" fill="#82AAFF" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">CustomWorkout</text>
+      <text x="24" y="112" fill="#C9C4D6" font-size="15">4 × 400 m at 150–170 bpm</text>
+      <text x="24" y="138" fill="#C9C4D6" font-size="15">90 s recovery</text>
+      <text x="24" y="166" fill="#A9A3BA" font-size="14">Use range alerts for both</text>
+    </g>
+
+    <g transform="translate(380 200)">
+      <rect width="290" height="120" rx="18" fill="#1B1729" stroke="#9F6BFF" stroke-opacity="0.6"/>
+      <text x="24" y="50" fill="#FFCB6B" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">WorkoutKit.validate</text>
+      <text x="24" y="82" fill="#C4FF85" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14">WorkoutScheduler.schedule</text>
+    </g>
+
+    <g transform="translate(760 48)">
+      <rect width="464" height="190" rx="18" fill="#1B1729" stroke="#A6FF4D" stroke-opacity="0.5"/>
+      <text x="24" y="38" fill="#FFFFFF" font-size="21" font-weight="700">iOS 17+</text>
+      <text x="24" y="64" fill="#A6FF4D" font-size="14">Workout app on Apple Watch</text>
+      <g font-size="15">
+        <circle cx="30" cy="92" r="9" fill="#2FBF71"/><path d="M25.5 92l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="50" y="97" fill="#C9C4D6">Scheduled workout appears on the Watch</text>
+        <circle cx="30" cy="124" r="9" fill="#2FBF71"/><path d="M25.5 124l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="50" y="129" fill="#C9C4D6">The Watch guides the user through it</text>
+        <circle cx="30" cy="156" r="9" fill="#2FBF71"/><path d="M25.5 156l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="50" y="161" fill="#C9C4D6">Preview in Apple's own sheet</text>
+      </g>
+    </g>
+
+    <g transform="translate(760 262)">
+      <rect width="464" height="190" rx="18" fill="#1B1729" stroke="#33D6EE" stroke-opacity="0.5"/>
+      <text x="24" y="38" fill="#FFFFFF" font-size="21" font-weight="700">Android 14+</text>
+      <g transform="translate(158 19) scale(1)"><rect width="58" height="24" rx="12" fill="#9F6BFF"/><text x="29.5" y="17" fill="#FFFFFF" font-size="13" font-weight="700" letter-spacing="1" text-anchor="middle">BETA</text></g>
+      <text x="24" y="64" fill="#33D6EE" font-size="14">Training plan in Health Connect</text>
+      <g font-size="15">
+        <circle cx="30" cy="92" r="9" fill="#2FBF71"/><path d="M25.5 92l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="50" y="97" fill="#C9C4D6">Plan is saved with its date and steps</text>
+        <circle cx="30" cy="124" r="9" fill="#E5484D"/><path d="M26.5 120.5l7 7M33.5 120.5l-7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <text x="50" y="129" fill="#C9C4D6">Nothing guides the user through it</text>
+        <circle cx="30" cy="156" r="9" fill="#E5484D"/><path d="M26.5 152.5l7 7M33.5 152.5l-7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <text x="50" y="161" fill="#C9C4D6">No preview, no zone or single-target alerts</text>
+      </g>
+    </g>
+
+    <g fill="none" stroke="#8C7BB8" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M328 260H374"/>
+      <path d="M674 250C720 250 710 143 754 143"/>
+      <path d="M674 270C720 270 710 357 754 357"/>
+    </g>
+  </g>
+</svg>

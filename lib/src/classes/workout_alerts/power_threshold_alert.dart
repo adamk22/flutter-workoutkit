@@ -4,6 +4,9 @@ import 'package:flutter_workoutkit/src/utils/json.dart';
 /// Alerts relative to a target power, in watts.
 ///
 /// [metric] `average` requires iOS 17.4+; earlier versions use `current`.
+///
+/// iOS only: Health Connect can't store threshold alerts, so Android rejects
+/// them. Use [PowerRangeAlert] for both platforms.
 class PowerThresholdAlert extends WorkoutAlert {
   /// The threshold of the power.
   final double threshold;

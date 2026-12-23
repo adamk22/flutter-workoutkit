@@ -5,6 +5,9 @@ import 'package:flutter_workoutkit/src/utils/json.dart';
 ///
 /// Sent to the Watch as a speed threshold alert; see [PaceRangeAlert] for
 /// details.
+///
+/// iOS only: Health Connect can't store threshold alerts, so Android rejects
+/// them. Use [PaceRangeAlert] for both platforms.
 class PaceThresholdAlert extends WorkoutAlert {
   /// The target pace (time per [paceUnit]).
   final Duration pace;

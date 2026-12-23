@@ -2,7 +2,7 @@ import 'classes/index.dart';
 import 'workoutkit_platform_interface.dart';
 
 /// Schedules workouts in the Workout app on the user's paired Apple Watch, or
-/// (experimental) as training plans in Health Connect on Android.
+/// (beta) as training plans in Health Connect on Android.
 ///
 /// Call [requestAuthorization] first. On iOS, scheduling needs a paired Apple
 /// Watch running watchOS 10+. On Android it needs Android 14+, and a scheduled
@@ -12,14 +12,18 @@ import 'workoutkit_platform_interface.dart';
 abstract final class WorkoutScheduler {
   static WorkoutkitPlatform get _platform => WorkoutkitPlatform.instance;
 
-  /// Whether the device supports scheduling workouts.
+  /// Whether the device supports scheduling workouts. `false` on platforms
+  /// other than iOS and Android.
   static Future<bool> isSupported() => _platform.schedulerIsSupported();
 
   /// The current authorization state, without prompting the user.
   static Future<SchedulerAuthorizationState> authorizationState() =>
       _platform.schedulerAuthorizationState();
 
-  /// Prompts the user (once) for permission to schedule workouts.
+  /// Prompts the user for permission to schedule workouts.
+  ///
+  /// iOS asks once. Android may ask again after a denial, so call this again
+  /// when the user chooses to schedule; it stops asking after two denials.
   static Future<SchedulerAuthorizationState> requestAuthorization() =>
       _platform.schedulerRequestAuthorization();
 
