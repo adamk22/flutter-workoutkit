@@ -111,4 +111,31 @@ void main() {
     await WorkoutScheduler.removeAll();
     expect(await WorkoutScheduler.scheduledWorkouts(), isEmpty);
   });
+
+  // Health Connect limits how often an app may call it, but doesn't document
+  // how often that is.
+  testWidgets('schedules a long programme with every activity', (tester) async {
+    if (!supported) return;
+    await WorkoutScheduler.removeAll();
+    final date = DateTime(DateTime.now().year + 1, 3, 4, 7, 30);
+    // Swimming takes another location type; the test above covers it.
+    final activities = WorkoutActivityType.values
+        .where((type) => type != WorkoutActivityType.swimming)
+        .toList();
+    final scheduled = [
+      for (var day = 0; day < 100; day++)
+        await WorkoutScheduler.schedule(
+            SingleGoalWorkout(
+              activityType: activities[day % activities.length],
+              location: day < activities.length
+                  ? WorkoutLocationType.indoor
+                  : WorkoutLocationType.outdoor,
+              goal: const WorkoutGoal.open(),
+            ),
+            DateTime(date.year, date.month, date.day + day, 7, 30)),
+    ];
+    expect(await WorkoutScheduler.scheduledWorkouts(), scheduled);
+    await WorkoutScheduler.removeAll();
+    expect(await WorkoutScheduler.scheduledWorkouts(), isEmpty);
+  });
 }

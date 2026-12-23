@@ -73,21 +73,6 @@ class HealthConnectPlanStoreTest {
         assertEquals(listOf(StoredPlan("a", spec, complete = false)), list())
     }
 
-    @Test
-    fun everyActivityIsAccepted() {
-        val types = ActivityTypes.names.flatMap { activity ->
-            ActivityTypes.locations.keys.map { location ->
-                ActivityTypes.of(JsonReader(mapOf("activityType" to activity, "location" to location)))
-            }
-        }.distinct()
-        val specs = types.associate { (session, segment) ->
-            "$session-$segment" to
-                PlanSpec(session, null, listOf(BlockSpec(1, listOf(StepSpec(segment, Phase.ACTIVE, GoalSpec.Open)))))
-        }
-        specs.forEach(::save)
-        assertEquals(specs, list().associate { it.key to it.spec })
-    }
-
     /** What a workout app does when the user finishes a plan. */
     @Test
     fun aRecordedWorkoutCompletesThePlan() {
