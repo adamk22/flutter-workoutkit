@@ -78,14 +78,18 @@ class _WorkoutPreviewButtonState extends State<WorkoutPreviewButton> {
   Map<String, dynamic> get _creationParams => {
         'workoutJson': widget.workout.toJson(),
         'buttonTitle': widget.buttonTitle,
-        'backgroundColor': (widget.backgroundColor ?? Colors.black).toARGB32(),
-        'foregroundColor': (widget.foregroundColor ?? Colors.white).toARGB32(),
+        'backgroundColor': _argb(widget.backgroundColor ?? Colors.black),
+        'foregroundColor': _argb(widget.foregroundColor ?? Colors.white),
         'cornerRadiusSize': widget.cornerRadiusSize,
         'buttonHeight': widget.buttonHeight,
         'fontSize': widget.fontSize,
         'fontWeight': widget.fontWeight?.toString().split('.').last,
         'sfSymbol': widget.sfSymbol,
       };
+
+  /// `Color.toARGB32`, which Flutter 3.27 doesn't have yet.
+  // ignore: deprecated_member_use
+  static int _argb(Color color) => color.value;
 
   Future<void> _onPlatformViewCreated(int id) async {
     final channel = MethodChannel('${WorkoutPreviewButton.viewType}_$id');

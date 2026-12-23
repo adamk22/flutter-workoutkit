@@ -11,6 +11,10 @@
 
 - On Android, calls that used to throw `MissingPluginException` now work or throw a `WorkoutkitException`: `UNSUPPORTED_PLATFORM` for previews, export/import, `markComplete` and `requestHealthPermissions`, and `UNSUPPORTED_OS` for scheduling below Android 14. The minimum Android version of your app doesn't change.
 
+### Fixed
+
+- The package didn't compile on Flutter 3.27, the oldest version it supports.
+
 ## [1.1.1]
 
 ### Changed
