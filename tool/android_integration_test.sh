@@ -18,6 +18,21 @@ trap 'print_device_log || true' ERR
 
 flutter build apk --debug
 
+sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+
+# On old versions, Android sometimes boots with its default 16 MB heap instead
+# of the emulator's 512 MB, and the system then dies of an OutOfMemoryError.
+# Restarting Android makes it read the heap size again. Needs an emulator, for
+# root access.
+if [ -n "${CI:-}" ] && [ "$sdk" -lt 30 ]; then
+  adb root
+  adb wait-for-device
+  adb shell 'stop; setprop sys.boot_completed 0; start'
+  timeout 3m bash -c \
+    'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 1; done'
+  adb shell input keyevent 82 # Unlocks the screen.
+fi
+
 # Only takes effect on versions with training plans; the tests expect
 # UNSUPPORTED_OS on older ones.
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
@@ -29,7 +44,7 @@ adb shell pm grant com.example.workoutkit_example \
 ${CI:+timeout 10m} flutter test integration_test/android_integration_test.dart
 
 # These call Health Connect directly, so they need a version that has it.
-if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
+if [ "$sdk" -lt 34 ]; then
   exit 0
 fi
 cd android
