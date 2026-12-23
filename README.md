@@ -238,8 +238,9 @@ On Android 14+, `WorkoutScheduler` saves workouts as [training plans in Health C
     <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE"/>
 
     <application ...>
-        <!-- Opened from the permission dialog; it must show your privacy policy.
-             Without it, Android denies the permission. -->
+        <!-- Opened from the permission dialog's privacy policy link. Without it,
+             Android denies the permission. Point targetActivity at a screen
+             that shows your privacy policy. -->
         <activity-alias
             android:name=".ViewPermissionUsageActivity"
             android:exported="true"
@@ -253,6 +254,39 @@ On Android 14+, `WorkoutScheduler` saves workouts as [training plans in Health C
     </application>
 </manifest>
 ```
+
+The Quick start workout uses a heart rate zone, which Android doesn't support. This one works on both platforms:
+
+```dart
+final intervals = CustomWorkout(
+  activityType: WorkoutActivityType.running,
+  location: WorkoutLocationType.outdoor,
+  displayName: '4 x 400 m',
+  warmup: WorkoutStep(goal: const WorkoutGoal.time(Duration(minutes: 10))),
+  blocks: [
+    IntervalBlock(iterations: 4, steps: [
+      IntervalStep(
+        purpose: IntervalStepPurpose.work,
+        goal: const WorkoutGoal.distance(400, WorkoutGoalUnit.meters),
+        alert: HeartRateRangeAlert(lowerBound: 150, upperBound: 170),
+      ),
+      IntervalStep(
+        purpose: IntervalStepPurpose.recovery,
+        goal: const WorkoutGoal.time(Duration(seconds: 90)),
+      ),
+    ]),
+  ],
+  cooldown: WorkoutStep(goal: const WorkoutGoal.open()),
+);
+
+if (await WorkoutScheduler.requestAuthorization() ==
+    SchedulerAuthorizationState.authorized) {
+  await WorkoutScheduler.schedule(
+      intervals, DateTime.now().add(const Duration(days: 1)));
+}
+```
+
+After the user denies twice, Android no longer shows the permission dialog and `requestAuthorization` returns `denied` right away. Ask them to allow your app in the phone's settings, under Health Connect.
 
 Google Play also asks you to [declare why you use Health Connect data](https://developer.android.com/health-and-fitness/health-connect/publish). The plugin doesn't declare the permission itself, so apps that don't schedule on Android are not affected. Your `minSdk` doesn't change either: on versions without training plans, `WorkoutScheduler.isSupported()` returns `false`.
 

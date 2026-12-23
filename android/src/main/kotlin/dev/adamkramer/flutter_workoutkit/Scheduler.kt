@@ -63,7 +63,7 @@ internal class Scheduler(
         val original = ((arguments as Map<String, Any?>)["workout"] as Map<String, Any?>) + ("id" to id)
         store.save(key.toString(), spec, start, estimatedDuration(spec)) { result ->
             done(
-                result.map {
+                result.mapCatching {
                     cache.put(key.toString(), original)
                     scheduled(key, original, complete = false)
                 },
@@ -75,7 +75,7 @@ internal class Scheduler(
         val cached = cache.keys
         store.list { result ->
             done(
-                result.map { plans ->
+                result.mapCatching { plans ->
                     // Forget plans the user deleted in Health Connect.
                     cache.remove(cached - plans.map { it.key }.toSet())
                     plans.mapNotNull { plan ->
