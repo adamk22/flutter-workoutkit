@@ -1,5 +1,6 @@
 package dev.adamkramer.flutter_workoutkit
 
+import android.content.Context
 import android.health.connect.datatypes.ExerciseSegmentType
 import android.health.connect.datatypes.ExerciseSessionType
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -105,6 +106,17 @@ class HealthConnectPlanStoreTest {
         save("a", plan("Before", step(GoalSpec.Open)))
         val after = plan("After", step(GoalSpec.Time(60.0)))
         save("a", after)
+        assertEquals(listOf(after), list().map { it.spec })
+    }
+
+    @Test
+    fun savingReplacesThePlanAfterTheClockIsSetBack() {
+        val settings = instrumentation.targetContext.getSharedPreferences("flutter_workoutkit", Context.MODE_PRIVATE)
+        settings.edit().putLong("lastPlanVersion", System.currentTimeMillis() + 86_400_000).commit()
+        save("a", plan("Before", step(GoalSpec.Open)))
+        val after = plan("After", step(GoalSpec.Open))
+        save("a", after)
+        settings.edit().remove("lastPlanVersion").commit()
         assertEquals(listOf(after), list().map { it.spec })
     }
 

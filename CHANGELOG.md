@@ -4,8 +4,13 @@
 
 ### Added
 
-- **Experimental Android support** (Android 14+). `WorkoutScheduler` saves custom, single goal and pacer workouts as [Health Connect training plans](https://developer.android.com/health-and-fitness/health-connect/features/training-plans), and lists and removes them. `WorkoutKit.validate` reports what a training plan can't hold. A saved plan waits in Health Connect until another app reads it; nothing guides the user through it. Apps opt in by declaring a permission: see "Android" in the README.
+- **Experimental Android support** (Android 14+), with the same Dart code as on iOS:
+  - `WorkoutScheduler` saves custom, single goal and pacer workouts as [Health Connect training plans](https://developer.android.com/health-and-fitness/health-connect/features/training-plans), and lists and removes them.
+  - `WorkoutKit.validate` reports what a training plan can't hold: zone and threshold alerts, and swim-bike-run workouts.
+  - **A plan is only stored.** It waits in Health Connect until another app reads it, and nothing guides the user through it.
+  - Apps opt in by declaring a permission. See "Android" in the README.
 - Example app: an Android version with the Validate and Schedule tabs.
+- README: a table of what works on iOS and Android, an FAQ, Android screenshots, and how to write one workout for both platforms.
 
 ### Changed
 

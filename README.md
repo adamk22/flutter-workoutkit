@@ -29,7 +29,7 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 - **Validate** a workout against WorkoutKit's own rules before showing it, with structured issues (code and path) you can localize.
 - **Value semantics:** all models support `==`, `hashCode` and `copyWith`.
 - **Export and import** workouts in WorkoutKit's binary format.
-- **Android (experimental):** schedule the same workouts as Health Connect training plans.
+- **Android (experimental):** save workouts as Health Connect training plans with the same Dart code. See [what works where](#-what-works-where).
 - **Workout zones (iOS 27+ only):** read the person's own heart rate and cycling power zones from HealthKit, and turn a zone alert into exact bpm or watts.
 
 ## 🧭 How it works
@@ -37,6 +37,37 @@ A Flutter plugin for Apple's [WorkoutKit](https://developer.apple.com/documentat
 <p align="center">
   <img src="doc/images/flow.svg" width="100%" alt="Define a workout in Dart, validate it, then preview it, schedule it to the Apple Watch, or export it as data.">
 </p>
+
+## 📱 What works where
+
+<p align="center">
+  <img src="doc/images/platforms.svg" width="100%" alt="The same Dart call schedules a workout in the Workout app on Apple Watch, which guides the user, or saves it as a Health Connect training plan on Android, where nothing guides the user.">
+</p>
+
+| | iOS 17+ | Android 14+ (experimental) |
+|---|---|---|
+| **After scheduling** | | |
+| Guided workout on the watch | ✅ Workout app on Apple Watch | ❌ The plan is only stored in Health Connect |
+| **Workouts** | | |
+| `CustomWorkout`, `SingleGoalWorkout`, `PacerWorkout` | ✅ | ✅ |
+| `SwimBikeRunWorkout` | ✅ | ❌ `unsupportedActivity` |
+| **Goals** | | |
+| Open, distance, time and energy | ✅ | ✅ |
+| Pool swim distance within a time | ✅ iOS 18+ | ✅ |
+| **Alerts** | | |
+| Ranges: heart rate, cadence, power, speed, pace | ✅ | ✅ Without the `current`/`average` metric |
+| Heart rate and power zones | ✅ | ❌ `unsupportedAlert` |
+| Thresholds: cadence, power, speed, pace | ✅ | ❌ `unsupportedAlert` |
+| **Features** | | |
+| `WorkoutKit.validate` | ✅ WorkoutKit's rules | ✅ What a training plan can hold |
+| Schedule, list and remove | ✅ | ✅ |
+| `WorkoutScheduler.markComplete` | ✅ | ❌ Completed when a workout app records the plan |
+| `presentPreview` | ✅ | ❌ `UNSUPPORTED_PLATFORM` |
+| `WorkoutPreviewButton` | ✅ | ❌ Renders nothing |
+| `exportWorkout`, `importWorkout` | ✅ | ❌ `UNSUPPORTED_PLATFORM`. Use `toJson`/`Workout.fromJson` |
+| Reading the person's own zones (`WorkoutZones`) | ✅ iOS 27+ | ❌ `isSupported` is `false` |
+
+On iOS, WorkoutKit also limits which activities, goals and alerts go together. `WorkoutKit.validate` tells you on both platforms.
 
 ## 🎥 Preview
 
@@ -231,7 +262,9 @@ On Android 14+, `WorkoutScheduler` saves workouts as [training plans in Health C
 
 > **A plan is only stored.** On iOS, the Workout app picks up a scheduled workout and guides the user through it. Android has no such app: the plan waits in Health Connect until another app reads it. We know of no major watch or fitness app that does so today, so don't promise your users a guided workout on their watch.
 
-**Setup** (only if you schedule on Android), in `android/app/src/main/AndroidManifest.xml`:
+### Setup
+
+Only needed if you schedule on Android. In `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -255,7 +288,9 @@ On Android 14+, `WorkoutScheduler` saves workouts as [training plans in Health C
 </manifest>
 ```
 
-The Quick start workout uses a heart rate zone, which Android doesn't support. This one works on both platforms:
+### One workout for both platforms
+
+Use **range** alerts. A zone or threshold alert compiles, but Android rejects it at runtime, and that includes the zone alert in the Quick start. This workout runs on both:
 
 ```dart
 final intervals = CustomWorkout(
@@ -279,28 +314,46 @@ final intervals = CustomWorkout(
   cooldown: WorkoutStep(goal: const WorkoutGoal.open()),
 );
 
-if (await WorkoutScheduler.requestAuthorization() ==
-    SchedulerAuthorizationState.authorized) {
+final result = await WorkoutKit.validate(intervals);
+if (!result.isValid) return; // result.details says which step, and why
+
+if (await WorkoutScheduler.isSupported() &&
+    await WorkoutScheduler.requestAuthorization() ==
+        SchedulerAuthorizationState.authorized) {
   await WorkoutScheduler.schedule(
       intervals, DateTime.now().add(const Duration(days: 1)));
 }
 ```
 
-After the user denies twice, Android no longer shows the permission dialog and `requestAuthorization` returns `denied` right away. Ask them to allow your app in the phone's settings, under Health Connect.
+<p align="center">
+  <img src="screenshots/android-permission.png" width="30%" alt="Health Connect asks the user to allow the app to write training plans">
+  &nbsp;
+  <img src="screenshots/android-schedule.png" width="30%" alt="The example app on Android with a tempo run scheduled for 7:00">
+  &nbsp;
+  <img src="screenshots/android-health-connect.png" width="30%" alt="The same tempo run in Health Connect: warmup, three intervals with a pace range, and cooldown">
+</p>
 
-Google Play also asks you to [declare why you use Health Connect data](https://developer.android.com/health-and-fitness/health-connect/publish). The plugin doesn't declare the permission itself, so apps that don't schedule on Android are not affected. Your `minSdk` doesn't change either: on versions without training plans, `WorkoutScheduler.isSupported()` returns `false`.
+If your app thinks in heart rate zones, turn them into a range with your own zones. This is plain Dart, so it works on Android too:
 
-| | Android |
-|---|---|
-| `CustomWorkout`, `SingleGoalWorkout`, `PacerWorkout` | ✅ |
-| All goals | ✅ |
-| Heart rate, cadence, power, speed and pace **range** alerts | ✅ The `current`/`average` metric is not stored in the plan. |
-| Zone and threshold alerts | ❌ `unsupportedAlert`. Use a range alert, for example `HeartRateRangeAlert`. |
-| `SwimBikeRunWorkout` | ❌ `unsupportedActivity` |
-| `WorkoutKit.validate` | ✅ Checks what a training plan can hold. |
-| `WorkoutScheduler` | ✅ Except `markComplete`: Health Connect completes a plan itself when a workout app records it. |
-| Previews, export/import, `WorkoutZones` | ❌ `UNSUPPORTED_PLATFORM`. `WorkoutPreviewButton` renders nothing. |
+```dart
+const zones = WorkoutZoneConfiguration(
+  type: WorkoutZoneType.heartRate,
+  source: WorkoutZoneSource.app,
+  zones: [
+    WorkoutZone(index: 0, maximum: 125),
+    WorkoutZone(index: 1, minimum: 125, maximum: 142),
+    WorkoutZone(index: 2, minimum: 142, maximum: 156),
+    WorkoutZone(index: 3, minimum: 156, maximum: 170),
+    WorkoutZone(index: 4, minimum: 170),
+  ],
+);
+final alert = HeartRateZoneAlert(zone: 3).toRangeAlert(zones); // 142–156 bpm
+```
 
+### Good to know
+
+- After the user denies twice, Android no longer shows the permission dialog and `requestAuthorization` returns `denied` right away. Ask them to allow your app in the phone's settings, under Health Connect.
+- Google Play also asks you to [declare why you use Health Connect data](https://developer.android.com/health-and-fitness/health-connect/publish). The plugin doesn't declare the permission itself, so apps that don't schedule on Android are not affected. Your `minSdk` doesn't change either: on versions without training plans, `WorkoutScheduler.isSupported()` returns `false`.
 - Activities without a Health Connect type, such as archery, are saved as "other workout".
 - Health Connect needs an end time, so the plugin estimates one from the goals.
 - `scheduledWorkouts` returns the workouts exactly as you scheduled them. After the app is reinstalled, it rebuilds them from Health Connect as custom workouts in metric units.
@@ -400,11 +453,43 @@ Native failures are thrown as `WorkoutkitException`, which has a `code`, a `mess
 | `SERIALIZATION_ERROR` | Export or import failed. |
 | `ALREADY_PRESENTING` | `presentPreview` was called while a preview is open. |
 | `NO_PRESENTER` | `presentPreview` found no visible screen to present from. |
-| `UNSUPPORTED_PLATFORM` | Not available on this platform. [Android](#-android-experimental) only supports validation and scheduling. |
+| `UNSUPPORTED_PLATFORM` | Not available on this platform. See [what works where](#-what-works-where). |
 | `WATCH_NOT_PAIRED` | WorkoutKit reported that no Apple Watch is paired. |
 | `WORKOUT_APP_NOT_INSTALLED` | WorkoutKit reported that the Workout app isn't installed on the Watch. |
 | `HEALTH_PERMISSION_ERROR` | `WorkoutZones` (iOS 27): the HealthKit capability or `NSHealthShareUsageDescription` is missing, or HealthKit refused access. On Android: `WRITE_PLANNED_EXERCISE` is not declared or not granted. |
 | `UNKNOWN` | Any other native error; see `message`. |
+
+## ❓ FAQ
+
+**Does a scheduled workout start on the user's watch?**
+On Apple Watch, it appears in the Workout app and the user starts it there. On Android, no: the plan waits in Health Connect until another app reads it, and we know of no major watch or fitness app that does.
+
+**Can I use one codebase for iOS and Android?**
+Yes. The models, `validate` and `WorkoutScheduler` are the same. Use range alerts, call `validate` before scheduling, and show your own preview on Android. Avoid text such as "Add to Apple Watch" there.
+
+**My workout is valid on iOS but not on Android. Why?**
+It probably has a zone or threshold alert, or it is a `SwimBikeRunWorkout`. Health Connect can't store those. `result.details` names the step. See [One workout for both platforms](#one-workout-for-both-platforms).
+
+**Which Android versions work?**
+Scheduling needs Android 14 or later with current system updates. On older versions your app still runs, and `WorkoutScheduler.isSupported()` returns `false`.
+
+**`requestAuthorization` returns `denied` on Android without asking. Why?**
+The `VIEW_PERMISSION_USAGE` activity is missing from your manifest, or the user has already denied twice. See [Setup](#setup).
+
+**I only use iOS. Does Android support change anything for me?**
+No. The plugin adds no permissions to your Android app and doesn't raise its `minSdk`.
+
+**Do I need HealthKit?**
+Only for [`WorkoutZones`](#-workout-zones-ios-27-only). Previewing and scheduling don't need it.
+
+**Can I read the results of a finished workout?**
+No, this plugin only plans workouts. Read results from HealthKit or Health Connect with a package made for that.
+
+**Why does Health Connect show my 90-second step as "1m"?**
+Its screen leaves out the seconds. The plan holds the full 90 seconds.
+
+**How well is Android tested?**
+Automatically on Android 15 and 16 emulators, and by hand on Android 17. Not yet on a physical phone or on Android 14, which is one reason it's experimental. Please [report](https://github.com/adamk22/flutter-workoutkit/issues) what you find.
 
 ## 🔁 Migrating from 0.0.x to 1.0.0
 

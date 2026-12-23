@@ -13,6 +13,8 @@ screenshots:
     path: screenshots/2.png
   - description: WorkoutKit preview sheet for a speed cycling workout.
     path: screenshots/1.png
+  - description: A workout saved as a training plan in Health Connect on Android.
+    path: screenshots/android-health-connect.png
 
 environment:
   sdk: ^3.5.4

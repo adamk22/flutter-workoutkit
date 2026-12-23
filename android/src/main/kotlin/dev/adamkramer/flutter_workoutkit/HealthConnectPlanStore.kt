@@ -61,8 +61,7 @@ internal class HealthConnectPlanStore(
     ) {
         val metadata = Metadata.Builder()
             .setClientRecordId(key)
-            // A higher version replaces the plan already stored under this key.
-            .setClientRecordVersion(System.currentTimeMillis())
+            .setClientRecordVersion(nextVersion())
             .build()
         val end = start.plus(duration)
         val record = PlannedExerciseSessionRecord
@@ -77,6 +76,17 @@ internal class HealthConnectPlanStore(
             context.mainExecutor,
             receiver<InsertRecordsResponse> { result -> done(result.map { }) },
         )
+    }
+
+    /**
+     * Health Connect only replaces a plan by one with a higher version, so keep
+     * counting up when the phone's clock is set back.
+     */
+    private fun nextVersion(): Long {
+        val settings = context.getSharedPreferences("flutter_workoutkit", Context.MODE_PRIVATE)
+        val version = maxOf(System.currentTimeMillis(), settings.getLong(LAST_VERSION, 0) + 1)
+        settings.edit().putLong(LAST_VERSION, version).apply()
+        return version
     }
 
     override fun list(done: (Result<List<StoredPlan>>) -> Unit) = readPage(null, emptyList(), done)
@@ -234,6 +244,7 @@ internal class HealthConnectPlanStore(
         const val PERMISSION = "android.permission.health.WRITE_PLANNED_EXERCISE"
 
         private const val TRAINING_PLANS_EXTENSION = 13
+        private const val LAST_VERSION = "lastPlanVersion"
         private const val NO_MORE_PAGES = -1L
 
         /**
