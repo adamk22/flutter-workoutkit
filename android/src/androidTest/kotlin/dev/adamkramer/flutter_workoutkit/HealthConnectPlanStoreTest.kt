@@ -1,21 +1,10 @@
 package dev.adamkramer.flutter_workoutkit
 
-import android.health.connect.HealthConnectException
-import android.health.connect.HealthConnectManager
-import android.health.connect.InsertRecordsResponse
-import android.health.connect.ReadRecordsRequestUsingIds
-import android.health.connect.ReadRecordsResponse
-import android.health.connect.RecordIdFilter
 import android.health.connect.datatypes.ExerciseSegmentType
-import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.ExerciseSessionType
-import android.health.connect.datatypes.Metadata
-import android.health.connect.datatypes.PlannedExerciseSessionRecord
-import android.os.OutcomeReceiver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.Duration
-import java.time.Instant
 import java.time.ZonedDateTime
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -38,12 +27,6 @@ class HealthConnectPlanStoreTest {
         val queue = ArrayBlockingQueue<Result<T>>(1)
         instrumentation.runOnMainSync { call(queue::add) }
         return checkNotNull(queue.poll(30, TimeUnit.SECONDS)) { "Health Connect didn't answer" }.getOrThrow()
-    }
-
-    private fun <T> receiver(done: (Result<T>) -> Unit) = object : OutcomeReceiver<T, HealthConnectException> {
-        override fun onResult(result: T) = done(Result.success(result))
-
-        override fun onError(error: HealthConnectException) = done(Result.failure(error))
     }
 
     private fun save(key: String, spec: PlanSpec) =
@@ -110,35 +93,11 @@ class HealthConnectPlanStoreTest {
     fun aRecordedWorkoutCompletesThePlan() {
         save("a", plan("Done", step(GoalSpec.Open)))
         save("b", plan("Not done", step(GoalSpec.Open)))
-        val manager = instrumentation.targetContext.getSystemService(HealthConnectManager::class.java)
-        val executor = instrumentation.targetContext.mainExecutor
-
-        val plans = await<ReadRecordsResponse<PlannedExerciseSessionRecord>> { done ->
-            manager.readRecords(
-                ReadRecordsRequestUsingIds.Builder(PlannedExerciseSessionRecord::class.java)
-                    .addClientRecordId("a")
-                    .build(),
-                executor,
-                receiver(done),
-            )
-        }
-        val end = Instant.now().minusSeconds(60)
-        val session = ExerciseSessionRecord.Builder(
-            Metadata.Builder().build(),
-            end.minusSeconds(1800),
-            end,
-            ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING,
-        ).setPlannedExerciseSessionId(plans.records.single().metadata.id).build()
-        val inserted = await<InsertRecordsResponse> { manager.insertRecords(listOf(session), executor, receiver(it)) }
-
+        val app = WorkoutApp(instrumentation.targetContext)
+        val planId = await<String> { app.planId("a", it) }
+        val workoutId = await<String> { app.recordRun(planId, it) }
         assertEquals(mapOf("a" to true, "b" to false), list().associate { it.key to it.complete })
-        await<Void?> {
-            manager.deleteRecords(
-                listOf(RecordIdFilter.fromId(ExerciseSessionRecord::class.java, inserted.records.single().metadata.id)),
-                executor,
-                receiver(it),
-            )
-        }
+        await<Unit> { app.deleteRun(workoutId, it) }
     }
 
     @Test
