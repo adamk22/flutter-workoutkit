@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE"/>
+    <!-- To record a workout the way another app would. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>
 
     <application>
         <!-- Health Connect refuses every call from an app that doesn't handle
