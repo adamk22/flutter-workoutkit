@@ -121,8 +121,9 @@ internal class Scheduler(
         )
     }
 
-    private fun delete(keys: List<String>, done: (Result<Unit>) -> Unit) =
+    private fun delete(keys: List<String>, done: (Result<Unit>) -> Unit) = reportingErrors(done) {
         store.delete(keys) { result -> done(result.onSuccess { cache.remove(keys) }) }
+    }
 
     private fun scheduled(key: Key, workout: Map<String, Any?>, complete: Boolean) = mapOf(
         "workout" to workout,

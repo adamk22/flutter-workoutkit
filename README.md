@@ -107,7 +107,7 @@ final tempoRun = CustomWorkout(
   displayName: 'Tempo Run',
   warmup: WorkoutStep(
     goal: const WorkoutGoal.time(Duration(minutes: 10)),
-    alert: HeartRateZoneAlert(zone: 2),
+    alert: HeartRateRangeAlert(lowerBound: 110, upperBound: 135),
   ),
   blocks: [
     IntervalBlock(iterations: 3, steps: [
@@ -290,7 +290,7 @@ Only needed if you schedule on Android. In `android/app/src/main/AndroidManifest
 
 ### One workout for both platforms
 
-Use **range** alerts. A zone or threshold alert compiles, but Android rejects it at runtime, and that includes the zone alert in the Quick start. This workout runs on both:
+Use **range** alerts. A zone or threshold alert compiles, but Android rejects it at runtime. This workout runs on both, and so does the one in the Quick start:
 
 ```dart
 final intervals = CustomWorkout(
@@ -475,6 +475,12 @@ Scheduling needs Android 14 or later with current system updates. On older versi
 
 **`requestAuthorization` returns `denied` on Android without asking. Why?**
 The `VIEW_PERMISSION_USAGE` activity is missing from your manifest, or the user has already denied twice. See [Setup](#setup).
+
+**Should I ask again after `denied` on Android?**
+Yes, when the user chooses to schedule again. `denied` can also mean they closed the dialog with Back, and Android may still show it once more.
+
+**The user travelled to another time zone. When is the workout?**
+On Android, `scheduledWorkouts` keeps returning the local time you scheduled, such as 07:00. Health Connect stores a fixed moment, so its own screen shows that moment in the new time zone. Remove the workout and schedule it again to move it.
 
 **I only use iOS. Does Android support change anything for me?**
 No. The plugin adds no permissions to your Android app and doesn't raise its `minSdk`.

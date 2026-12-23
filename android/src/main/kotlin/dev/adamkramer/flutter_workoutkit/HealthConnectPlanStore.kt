@@ -108,11 +108,15 @@ internal class HealthConnectPlanStore(
             request.build(),
             context.mainExecutor,
             receiver<ReadRecordsResponse<PlannedExerciseSessionRecord>> { result ->
-                result.fold(
-                    onSuccess = { response ->
-                        val plans = previous + response.records.mapNotNull(::fromHealthConnect)
-                        val next = response.nextPageToken
-                        if (next == NO_MORE_PAGES) done(Result.success(plans)) else readPage(next, plans, done)
+                result.mapCatching { response ->
+                    previous + response.records.mapNotNull(::fromHealthConnect) to response.nextPageToken
+                }.fold(
+                    onSuccess = { (plans, next) ->
+                        if (next == NO_MORE_PAGES) {
+                            done(Result.success(plans))
+                        } else {
+                            reportingErrors(done) { readPage(next, plans, done) }
+                        }
                     },
                     onFailure = { done(Result.failure(it)) },
                 )
