@@ -3,13 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/../example"
 
-# A test app that dies only shows up as a lost connection, so say why.
+# A test app that dies or never starts only shows up as a lost connection or a
+# timeout, so say why.
 print_device_log() {
   echo '--- Crashes'
   adb logcat -d -b crash -t 200
+  echo '--- Flutter'
+  adb logcat -d -b main -t 5000 | grep -iE ' flutter |FlutterJNI|FlutterLoader|Dart VM' | tail -n 50
   echo '--- Process starts and deaths'
-  adb logcat -d -b events,system -t 5000 |
-    grep -E 'workoutkit|am_(crash|anr|kill|low_memory|wtf)|lowmemorykiller' | tail -n 100
+  adb logcat -d -b events,system -t 20000 |
+    grep -E 'workoutkit|am_(crash|anr|kill|low_memory|wtf)|lowmemorykiller' | tail -n 150
 }
 trap 'print_device_log || true' ERR
 
@@ -21,7 +24,9 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell pm grant com.example.workoutkit_example \
   android.permission.health.WRITE_PLANNED_EXERCISE || true
 
-flutter test integration_test/android_integration_test.dart
+# Without a limit, this waits forever when the app doesn't start. Only in CI,
+# since macOS has no `timeout`.
+${CI:+timeout 10m} flutter test integration_test/android_integration_test.dart
 
 # These call Health Connect directly, so they need a version that has it.
 if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
