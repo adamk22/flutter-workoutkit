@@ -42,9 +42,10 @@ jobs:
       fail-fast: false
       matrix:
         # Training plans need Android 14 with SDK extension 13, which the API
-        # 35 image has. API 29 checks that older versions report themselves as
-        # unsupported instead of crashing.
-        api: [29, 35, 36]
+        # 35 image has. API 24 (Flutter's minimum, without java.time) and 29
+        # check that older versions report themselves as unsupported instead of
+        # crashing.
+        api: [24, 29, 35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
