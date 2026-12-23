@@ -23,5 +23,9 @@ adb shell pm grant com.example.workoutkit_example \
 
 flutter test integration_test/android_integration_test.dart
 
+# These call Health Connect directly, so they need a version that has it.
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 34 ]; then
+  exit 0
+fi
 cd android
 ./gradlew :flutter_workoutkit:connectedDebugAndroidTest

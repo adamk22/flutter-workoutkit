@@ -14,12 +14,7 @@ import android.health.connect.datatypes.PlannedExerciseSessionRecord
 import android.os.OutcomeReceiver
 import java.time.Instant
 
-/**
- * Plays the app that records a planned workout.
- *
- * Not part of the test class, which must also load on Android versions without
- * Health Connect.
- */
+/** Plays the app that records a planned workout. */
 internal class WorkoutApp(private val context: Context) {
     private val manager = context.getSystemService(HealthConnectManager::class.java)
 
@@ -47,7 +42,7 @@ internal class WorkoutApp(private val context: Context) {
     fun deleteRun(id: String, done: (Result<Unit>) -> Unit) = manager.deleteRecords(
         listOf(RecordIdFilter.fromId(ExerciseSessionRecord::class.java, id)),
         context.mainExecutor,
-        receiver<Void, Unit>(done) { },
+        receiver<Void?, Unit>(done) { },
     )
 
     private fun <T, R> receiver(done: (Result<R>) -> Unit, map: (T) -> R) =

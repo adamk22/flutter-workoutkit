@@ -34,6 +34,20 @@ class HealthConnectPlanStoreTest {
 
     private fun list() = await(store::list)
 
+    /** Health Connect notices a permission granted this way a moment later. */
+    private fun waitForPermission() {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (true) {
+            try {
+                list()
+                return
+            } catch (error: WorkoutkitError) {
+                if (error.code != "HEALTH_PERMISSION_ERROR" || System.currentTimeMillis() > deadline) throw error
+                Thread.sleep(100)
+            }
+        }
+    }
+
     private fun clear() = list().map { it.key }.let { keys ->
         if (keys.isNotEmpty()) await<Unit> { store.delete(keys, it) }
     }
@@ -51,6 +65,7 @@ class HealthConnectPlanStoreTest {
             instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, permission)
         }
         assertTrue(store.hasPermission)
+        waitForPermission()
         clear()
     }
 
